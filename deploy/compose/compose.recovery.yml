@@ -1,0 +1,53 @@
+# Run python3 scripts/init_recovery.py once and supply --env-file .env --env-file .env.recovery.
+services:
+  rehearsal:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: rehearsal
+      POSTGRES_USER: rehearsal
+      POSTGRES_PASSWORD: ${REHEARSAL_PASSWORD:?Initialize recovery first}
+    tmpfs:
+      - /var/lib/postgresql/data:size=512m,mode=0700,uid=70,gid=70
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "rehearsal", "-d", "rehearsal"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [recovery]
+    restart: unless-stopped
+  archive:
+    image: dxflrs/garage:v2.4.1
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    environment:
+      RUST_LOG: warn
+      GARAGE_RPC_SECRET: ${ARCHIVE_RPC:?Initialize recovery first}
+      GARAGE_DEFAULT_ACCESS_KEY: ${ARCHIVE_ID:?Initialize recovery first}
+      GARAGE_DEFAULT_SECRET_KEY: ${ARCHIVE_SECRET:?Initialize recovery first}
+      GARAGE_DEFAULT_BUCKET: dock-archive
+    volumes:
+      - archive_meta:/var/lib/garage/meta
+      - archive_data:/var/lib/garage/data
+    configs:
+      - source: garage_config
+        target: /etc/garage.toml
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks: [recovery]
+    restart: unless-stopped
+  backend:
+    environment:
+      REHEARSAL_PASSWORD: ${REHEARSAL_PASSWORD:?Initialize recovery first}
+      ARCHIVE_ID: ${ARCHIVE_ID:?Initialize recovery first}
+      ARCHIVE_SECRET: ${ARCHIVE_SECRET:?Initialize recovery first}
+    networks: [app, data, recovery]
+volumes:
+  archive_meta:
+  archive_data:
+networks:
+  recovery:
+    internal: true
+

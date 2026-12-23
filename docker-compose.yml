@@ -47,7 +47,9 @@ services:
     image: ${GHCR_IMAGE_PREFIX:-ghcr.io/overture-1928/catppuccindock}-backend:${IMAGE_TAG:-latest}
     environment:
       POSTGRES_HOST: database
+      DOCK_DISABLED_MODULES: ${DOCK_DISABLED_MODULES:-}
       ADMIN_SETUP_CODE: ${ADMIN_SETUP_CODE:?Set ADMIN_SETUP_CODE in .env or the process environment}
+      PASSKEY_ORIGIN: ${PASSKEY_ORIGIN:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       AUTH_ENCRYPTION_KEY: ${AUTH_ENCRYPTION_KEY:?Set AUTH_ENCRYPTION_KEY in .env or the process environment}
       AUTH_LOG_PATH: /var/log/catppuccindock/auth.log
@@ -104,6 +106,12 @@ services:
     security_opt:
       - no-new-privileges:true
     pids_limit: 128
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "--max-time", "4", "http://127.0.0.1:8080/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
     depends_on:
       backend:
         condition: service_healthy

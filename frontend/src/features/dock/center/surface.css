@@ -1,0 +1,154 @@
+.surface-service,
+.surface-unlock,
+.floating-dock {
+  background: var(--surface, var(--base));
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font: inherit;
+}
+.surface-service {
+  max-width: 140px;
+  padding: 5px;
+  font-size: 12px;
+}
+.surface-reading {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.surface-reading .hc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.surface-reading b,
+.floating-dock a {
+  color: var(--accent);
+}
+.surface-reading small {
+  color: var(--subtext, var(--text));
+}
+.floating-dock {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  gap: 14px;
+  padding: 18px;
+  overflow: auto;
+  --tile: var(--accent);
+}
+.floating-dock > header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+.surface-private body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  background: var(--base);
+}
+.surface-private
+  :is(
+    .startpage-main,
+    .startpage-art-title,
+    .dock-topbar,
+    .floating-dock,
+    footer,
+    dialog,
+    .statusbar,
+    .hub-preview
+  ) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.surface-private :is(.startpage-main, .dock-topbar, footer, dialog, .statusbar, .floating-dock) * {
+  visibility: hidden !important;
+}
+.surface-private .startpage-panel {
+  background: var(--base);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.surface-unlock {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  padding: 14px 20px;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.surface-unlock:hover {
+  border-color: var(--accent);
+}
+.hc-content .orbit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 8px;
+}
+.orbit-rack {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 3px;
+  grid-auto-rows: 22px;
+  background: var(--base);
+  padding: 8px;
+  border-radius: 8px;
+  max-height: 345px;
+  overflow: auto;
+}
+.orbit-rack span {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.orbit-rack b {
+  align-content: center;
+  text-align: center;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--base));
+  border-radius: 4px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.orbit-chart {
+  display: flex;
+  height: 78px;
+  align-items: end;
+  gap: 3px;
+}
+.orbit-chart i {
+  background: var(--accent);
+  flex: 1;
+  min-height: 2px;
+  border-radius: 3px;
+}
+.hc-content .orbit-diff {
+  max-height: 260px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.orbit-diff span {
+  display: block;
+}
+.orbit-diff [data-mark="+"] {
+  color: var(--green);
+}
+.orbit-diff [data-mark="-"] {
+  color: var(--red);
+}
+.hc-content audio {
+  width: 100%;
+}

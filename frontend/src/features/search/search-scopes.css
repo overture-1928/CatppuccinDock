@@ -1,0 +1,41 @@
+.portal-search .search-scope-rail {
+  position:relative; flex:none; min-width:0;
+  border-bottom:1px solid var(--border);
+  --scope-accent:var(--accent);
+}
+:root[data-theme=latte] .portal-search .search-scope-rail {
+  --scope-accent:color-mix(in srgb,var(--accent) 68%,var(--text));
+}
+.portal-search .search-scope-rail > div {
+  position:relative; display:flex; align-items:center; gap:3px; padding:6px 12px;
+  flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
+  overscroll-behavior-x:contain; border:0; scroll-padding-inline:30px;
+}
+.portal-search .search-scope-rail > div button {
+  display:inline-flex; align-items:center; justify-content:center; flex:none; white-space:nowrap;
+  border:0; background:transparent; font:inherit; font-size:12px; color:var(--subtext); border-radius:7px;
+  min-height:32px; padding:5px 10px; cursor:pointer;
+}
+.portal-search .search-scope-rail > div button:is(:hover,:focus-visible) {color:var(--text);background:var(--control-bg);}
+.portal-search .search-scope-rail > div button[aria-pressed=true] {
+  background:var(--option-hover); color:var(--scope-accent); font-weight:700;
+}
+.search-scope-rail > button {
+  position:absolute; z-index:1; top:4px; bottom:4px; width:25px; display:grid; place-items:center;
+  color:var(--subtext); background:var(--surface); padding:0; border:0; cursor:pointer;
+}
+.search-scope-rail > button:hover {color:var(--scope-accent);}
+.search-scope-rail .scope-next {right:0;box-shadow:-6px 0 8px var(--surface);}
+.search-scope-rail .scope-back {left:0;box-shadow:6px 0 8px var(--surface);}
+.portal-search .search-scope-rail button:focus-visible {outline-offset:-2px;}
+@media(max-width:600px) {
+  .portal-search .search-scope-rail > div {padding:4px 7px;}
+  .portal-search .search-scope-rail > div button {padding-inline:9px;min-height:34px;}
+}
+@media(max-height:420px) {
+  .portal-search .search-scope-rail > div {padding-block:3px;}
+  .portal-search .search-scope-rail > div button {min-height:29px;}
+  .portal-search[open] .portal-search-header {padding:5px 12px;}
+  .portal-search[open] .portal-search-header input {height:35px;}
+  .portal-search[open] .portal-search-footer {padding:5px 12px;}
+}

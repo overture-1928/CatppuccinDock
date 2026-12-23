@@ -1,0 +1,20 @@
+.dock-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.6px;
+}
+.dock-brand strong { color: var(--accent); }
+.dock-mark {
+  display: grid;
+  width: 2em;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 32%;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.dock-mark svg { width: 65%; height: 65%; }

@@ -1,0 +1,150 @@
+.link-popover.bookmark-menu {
+  width: 304px;
+  inset: auto;
+  margin: 0;
+  max-width: calc(100vw - 16px);
+  border-radius: 15px;
+  padding: 7px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  scrollbar-width: thin;
+  scroll-padding-block: 63px 40px;
+  box-shadow: 0 18px 56px #0004, 0 2px 10px #0002;
+}
+.bookmark-menu::backdrop { background: #11111b29; backdrop-filter: none; }
+.bookmark-menu > header {
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: -7px;
+  z-index: 1;
+  gap: 9px;
+  padding: 7px;
+  background: var(--surface);
+}
+.bookmark-menu > header > .dock-bookmark-icon {
+  background: var(--option-hover);
+  flex: none;
+  border-radius: 10px;
+  padding: 7px;
+  width: 34px;
+  height: 34px;
+  color: var(--lavender-text);
+}
+.bookmark-menu > header > .dock-bookmark-icon > * { width: 100%; height: 100%; }
+.bookmark-menu > header > button { width: 31px; height: 31px; padding: 0; justify-content: center; flex: none; }
+.bookmark-menu .quick-name { display: block; min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.bookmark-menu .quick-name > :is(strong,small) {
+  border: 0; padding: 0; margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bookmark-menu .quick-name strong { color: var(--text); font-size: 14px; }
+.bookmark-menu button { min-height: 34px; padding: 7px 9px; gap: 8px; }
+.bookmark-menu button > span { flex: 1; min-width: 0; }
+.bookmark-menu button > svg:first-child { color: var(--lavender-text); }
+.bookmark-menu button > svg:last-child:not(:first-child) { color: var(--subtext); width: 13px; }
+.bookmark-menu button.danger > svg { color: inherit; }
+.bookmark-menu button b {
+  padding: 1px 5px;
+  background: var(--option-hover);
+  border-radius: 5px;
+  color: var(--mauve-text, var(--lavender-text));
+  font-size: 11px;
+}
+.bookmark-menu button.quick-location { min-height: 28px; color: var(--subtext); font-size: 12px; padding-block: 4px; }
+.bookmark-menu .quick-location > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bookmark-menu .quick-commands { display: flex; gap: 4px; margin: 6px 1px 7px; }
+.bookmark-menu .quick-commands button {
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  padding: 9px 1px 7px;
+  font-size: 11px;
+  border-radius: 9px;
+  background: var(--control-bg);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.bookmark-menu .quick-commands button > svg { width: 17px; height: 17px; }
+.bookmark-menu .quick-commands button[aria-pressed=true] {
+  color: var(--lavender-text);
+  background: color-mix(in srgb,var(--lavender) 12%,transparent);
+  border-color: color-mix(in srgb,var(--lavender) 38%,transparent);
+}
+.bookmark-menu .quick-commands button:first-child[aria-pressed=true] svg { fill: currentColor; }
+.bookmark-menu .quick-section { padding-block: 5px; border-bottom: 1px solid var(--border); }
+.bookmark-menu .quick-section:empty { display: none; }
+.bookmark-menu .quick-extras { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px; }
+.bookmark-menu .quick-extras button { padding-inline: 7px; gap: 6px; font-size: 12px; word-break: keep-all; }
+.bookmark-menu .quick-extras button:last-child:nth-child(odd) { grid-column: 1/-1; }
+.bookmark-menu .quick-choices { padding: 4px; }
+.bookmark-menu .quick-choices label, .bookmark-menu .quick-choices small { padding: 6px; }
+.bookmark-menu .quick-choices .quick-lookup {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  background: var(--control-bg);
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+}
+.bookmark-menu .quick-lookup:focus-within { outline: 1px solid var(--lavender); }
+.bookmark-menu .quick-lookup input {
+  width: 100%; min-width: 0; border: 0; background: transparent;
+  outline: none; padding: 3px; color: var(--text); font: inherit;
+}
+.bookmark-menu .quick-lookup svg { width: 16px; height: 16px; margin-left: 3px; }
+.bookmark-menu .quick-lookup { padding:6px; }
+.bookmark-menu .quick-lookup input::-webkit-search-cancel-button { display:none; }
+.bookmark-menu .quick-lookup button {
+  flex:none; justify-content:center; width:32px; min-height:32px; padding:0; margin:-4px -3px;
+}
+.bookmark-menu .quick-lookup button svg { margin:0; }
+.quick-caption { display:flex; justify-content:space-between; color:var(--subtext); margin:12px 5px 6px; }
+.quick-caption span { font-size:12px; }
+.quick-places {
+  position:relative; display:grid; gap:2px; overflow:auto; max-height:clamp(76px,100dvh - 242px,252px);
+  scrollbar-width:thin; overscroll-behavior:contain; margin-bottom:6px;
+}
+.bookmark-menu .quick-places label {
+  display:flex; align-items:center; gap:9px; min-height:39px; padding-inline:8px;
+  border-radius:8px; cursor:pointer; color:var(--text);
+}
+.quick-places label:hover { background:var(--control-bg); }
+.quick-places label:has(:checked) { color:var(--accent); background:var(--option-hover); }
+.quick-places label:has(:focus-visible) { outline:1px solid var(--accent); outline-offset:-1px; }
+.quick-places label:has(:disabled) { opacity:.65; cursor:default; }
+.quick-places input { margin:0; }
+.bookmark-menu .quick-places small { margin-left:auto; padding:0; flex:none; font-size:12px; font-variant-numeric:tabular-nums; }
+@media(max-height:430px) {
+  .bookmark-menu .quick-caption { margin-top:5px; }
+  .bookmark-menu .quick-destination { padding-block:0; }
+  .bookmark-menu .quick-places label { min-height:34px; }
+  .bookmark-menu .quick-places { max-height:clamp(68px,100dvh - 202px,222px); }
+  .bookmark-menu .quick-destination:has(> small) .quick-places { max-height:clamp(58px,100dvh - 244px,180px); }
+}
+.bookmark-menu .quick-submit:enabled, .bookmark-menu .quick-submit:enabled:is(:hover,:focus-visible) {
+  justify-content: center; background: var(--mauve); color: var(--base); font-weight: 700;
+}
+.bookmark-menu button span small { padding: 1px 0; }
+.bookmark-menu small[role=alert] {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--error-text,var(--red));
+}
+@media (max-width: 520px) {
+  .link-popover.bookmark-menu { width: min(410px,calc(100vw - 16px)); padding: 9px; border-radius: 17px; font-size: 14px; }
+  .bookmark-menu::backdrop { background: var(--dialog-backdrop); }
+  .bookmark-menu button { min-height: 42px; }
+  .bookmark-menu > header { top: -9px; }
+  .bookmark-menu > header > button { width: 39px; min-height: 39px; }
+  .bookmark-menu .quick-commands button, .bookmark-menu .quick-extras button { font-size: 12px; }
+  .bookmark-menu .quick-lookup input { font-size: 16px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not(:has(.startpage[data-motion="off"])) .bookmark-menu[open] { animation: bookmark-appear 125ms ease-out; }
+  @keyframes bookmark-appear { from { opacity: 0; transform: translateY(4px); } }
+}

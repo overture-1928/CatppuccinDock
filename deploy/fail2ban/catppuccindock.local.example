@@ -1,5 +1,5 @@
 # Copy to the host's /etc/fail2ban/jail.d/ after replacing the logpath and checking the firewall chain.
-# Find the auth_logs mountpoint with the command in docs/authentication.md.
+# Find the auth_logs mountpoint with the command in docs/guides/authentication.md.
 [catppuccindock]
 enabled = true
 filter = catppuccindock

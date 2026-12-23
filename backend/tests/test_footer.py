@@ -128,3 +128,49 @@ class FooterTests(unittest.TestCase):
             self.assertEqual(fetch.await_count,2)
         self.assertEqual(self.client.post('/api/weather/refresh').status_code,403)
         weather.cache.clear()
+
+    def test_personal_removal_timer_and_restore_are_account_scoped(self):
+        self.setup_owner()
+        member = self.member()
+        metric = 'metric:' + self.create()['id']
+        base = member.get('/api/footer').json()
+        self.assertNotIn('timer', base['order'])
+        self.assertIn('timer', base['customizable'])
+        order = base['order'] + ['timer']
+        hidden = ['weather', 'clock', 'theme', 'tabs', 'fastlink', metric]
+        data = {'order': order, 'hidden': hidden}
+        path = '/api/footer/order'
+        self.assertEqual(member.put(path, json=data).status_code, 403)
+        self.assertEqual(member.put(path, headers=HEADERS, json=data).status_code, 200)
+        self.assertEqual(member.put(path, headers=HEADERS, json={'order': order[::-1]}).status_code, 200)
+        own = member.get('/api/footer').json()
+        self.assertEqual(own['order'], order[::-1])
+        self.assertCountEqual(own['hidden'], hidden)
+        self.assertCountEqual(own['personal_hidden'], hidden)
+        self.assertIn(metric, own['customizable'])
+        self.assertEqual(self.client.get('/api/footer').json(), base)
+        self.assertNotIn('timer', self.client.get('/api/admin/footer').json()['order'])
+        data['hidden'] = ['timer']
+        self.assertEqual(member.put(path, headers=HEADERS, json=data).status_code, 200)
+        self.assertEqual(member.get('/api/footer').json()['hidden'], ['timer'])
+        self.assertEqual(member.delete(path, headers=HEADERS).status_code, 200)
+        self.assertEqual(member.get('/api/footer').json(), base)
+
+    def test_personal_visibility_respects_admin_and_module_restrictions(self):
+        from app.modules.registry import registry
+        self.setup_owner()
+        member = self.member()
+        metric = 'metric:' + self.create()['id']
+        order = member.get('/api/footer').json()['order']
+        self.client.put('/api/admin/footer', json={'order': order, 'hidden': ['clock']}, headers=HEADERS)
+        path = '/api/footer/order'
+        for invalid, status in [(['logout'], 422), (['edit'], 422), (['clock', 'clock'], 422), (['unknown'], 409)]:
+            self.assertEqual(member.put(path, headers=HEADERS, json={'order': order, 'hidden': invalid}).status_code, status)
+        self.assertEqual(member.put(path, headers=HEADERS, json={'order': order, 'hidden': []}).status_code, 200)
+        with patch.object(registry, 'disabled', {'monitoring', 'weather'}):
+            result = member.get('/api/footer').json()
+            for item in ['clock', 'weather', metric]:
+                self.assertIn(item, result['hidden'])
+                self.assertNotIn(item, result['customizable'])
+            self.assertEqual(result['personal_hidden'], [])
+        self.assertEqual(member.get('/api/footer').json()['hidden'], ['clock'])

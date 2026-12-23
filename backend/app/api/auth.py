@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.api.dependencies import require_mutation_header, require_user
+from app.api.dependencies import account_context, check_account_context, require_mutation_header, require_user
 from app.core.security import hash_password, token_hash, verify_password
 from app.db.models import LoginSession, MFAChallenge, Setting, User
 from app.db.session import SessionLocal
@@ -33,6 +33,7 @@ def status(request: Request):
                            and (challenge.auth_method == 'oidc' or password_allowed))
     return {'authenticated': user is not None, 'username': user.username if user else None,
             'role': user.role if user else None, 'setup_required': setup_required,
+            'account_context': account_context(user) if user else None,
             'mfa_required': mfa_pending, 'sso_enabled': sso['enabled'] and sso['configured'], 'sso_label': sso['label'],
             'password_login_enabled': password_allowed}
 
@@ -108,6 +109,10 @@ def complete_mfa(payload: MFACode, request: Request, response: Response):
 
 @router.post('/logout', dependencies=[Depends(require_mutation_header)])
 def logout(request: Request, response: Response):
+    user = current_user(request)
+    if user:
+        request.state.audit_actor = user.id
+        check_account_context(request, user)
     with SessionLocal.begin() as db:
         db.execute(delete(LoginSession).where(LoginSession.token_hash == token_hash(request.cookies.get(COOKIE_NAME, ''))))
         db.execute(delete(MFAChallenge).where(MFAChallenge.token_hash == token_hash(request.cookies.get(MFA_COOKIE, ''))))

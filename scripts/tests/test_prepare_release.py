@@ -38,7 +38,7 @@ class ReleaseAssetsTests(unittest.TestCase):
         with tarfile.open(self.output/'CatppuccinDock-v1.2.3-deploy.tar.gz') as archive:
             names = set(archive.getnames())
             self.assertFalse(names & {'.env', 'logs/auth/auth.log', 'private.db', 'uploads/image.png'})
-            for name in ['docker-compose.yml', '.env.example', 'DEPLOY.md']:
+            for name in [*release.BUNDLE_FILES, 'DEPLOY.md']:
                 self.assertIn(name, names)
             for entry in archive.getmembers():
                 self.assertTrue(entry.isfile())
@@ -61,6 +61,12 @@ class ReleaseAssetsTests(unittest.TestCase):
             'release-notes.md', 'docker-compose.yml', '.env.example',
             'CatppuccinDock-v1.2.3-deploy.tar.gz', 'SHA256SUMS',
         })
+
+    def test_bundle_is_reproducible(self):
+        other = self.output.parent/'replica'
+        for target in [self.output, other]:
+            release.prepare('v1.2.3', 'Example/Portal', target)
+        self.assertEqual((self.output/'SHA256SUMS').read_bytes(), (other/'SHA256SUMS').read_bytes())
 
     def test_downloaded_files_match_checksums(self):
         attachments = release.prepare('v1.0.0', 'Example/Portal', self.output)

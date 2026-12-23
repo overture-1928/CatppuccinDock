@@ -1,0 +1,298 @@
+/* Shared controls are loaded before any view, including the login screen. */
+/* A new settings field should inherit the theme even outside a form grid. */
+:where(.settings-card) :where(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select,textarea) {
+  min-width:0;
+  max-width:100%;
+  border:1px solid var(--control-border);
+  border-radius:var(--control-radius);
+  color:var(--text);
+  background:var(--control-bg);
+  padding:9px 12px;
+  font-size:13px;
+}
+:where(.settings-card) :where(input,select,textarea):where(:focus-visible) { border-color:var(--accent); }
+.settings-form input:where(:not([type=checkbox], [type=radio], [type=hidden])),
+.settings-form select,
+.settings-form textarea,
+.login-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  color: var(--text);
+  background: var(--control-bg);
+  font-size: 13px;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.settings-form textarea { min-height: 100px; padding-block: 12px; resize: vertical; }
+input[type=file] { height: 42px; padding: 6px; line-height: 28px; cursor: pointer; }
+input[type=file]::file-selector-button { height: 28px; margin: 0 10px 0 0; padding: 0 11px; border: 1px solid var(--control-border); border-radius: 6px; color: var(--subtext); background: var(--surface); font: inherit; line-height: 26px; vertical-align: middle; cursor: pointer; }
+input[type=file]:hover::file-selector-button { color: var(--accent); border-color: var(--control-hover-border); }
+input[type=file]:disabled, input[type=file]:disabled::file-selector-button { cursor: default; opacity: .6; }
+.settings-form input:hover:not(:disabled), .settings-form textarea:hover:not(:disabled), .login-field input:hover { border-color: var(--control-hover-border); }
+.settings-form input:focus, .settings-form textarea:focus, .login-field input:focus { border-color: var(--accent); }
+input:autofill { box-shadow: 0 0 0 1000px var(--control-bg) inset; -webkit-text-fill-color: var(--text); caret-color: var(--text); }
+input:-webkit-autofill { box-shadow: 0 0 0 1000px var(--control-bg) inset; -webkit-text-fill-color: var(--text); caret-color: var(--text); }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
+input[type=search]::-webkit-search-cancel-button { cursor: pointer; }
+@media (forced-colors: none) {
+  input[type=search]::-webkit-search-cancel-button {
+    appearance:none;
+    width:22px;
+    height:22px;
+    margin:0 0 0 4px;
+    border-radius:6px;
+    color:var(--subtext);
+    background:
+      linear-gradient(45deg, transparent 43%, currentColor 45% 55%, transparent 57%) center/10px 10px no-repeat,
+      linear-gradient(-45deg, transparent 43%, currentColor 45% 55%, transparent 57%) center/10px 10px no-repeat;
+  }
+  input[type=search]::-webkit-search-cancel-button:hover { color:var(--accent); background-color:var(--option-hover); }
+}
+dialog::backdrop { background: var(--dialog-backdrop); backdrop-filter: blur(5px); }
+
+.theme-select { display: block; min-width: 0; width: 100%; }
+.theme-select-trigger { display: flex; width: 100%; min-width: 0; min-height: 42px; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--control-border); border-radius: var(--control-radius); color: var(--text); background: var(--control-bg); text-align: left; font-size: 13px; font-weight: 400; cursor: pointer; transition: border-color .15s, background .15s; }
+.theme-select-trigger > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.theme-select-trigger > svg { flex: 0 0 auto; color: var(--muted); transition: transform .15s; }
+.theme-select-trigger:hover:not(:disabled), .theme-select-trigger.expanded { border-color: var(--control-hover-border); }
+.theme-select-trigger.expanded > svg { transform: rotate(180deg); }
+.theme-select-trigger:disabled { opacity: .55; cursor: default; }
+.theme-select-menu { position: fixed; inset: auto; margin: 0; padding: 5px; border: 1px solid var(--control-border); border-radius: 11px; color: var(--text); background: var(--control-bg); box-shadow: var(--menu-shadow); overflow-y: auto; overscroll-behavior: contain; z-index: 1000; font-family: inherit; }
+.theme-select .theme-select-menu {
+  display:flex; flex-direction:column; overflow:hidden;
+  width:min(100vw - 24px,max(200px,var(--picker-width)));
+  /* Up to eleven single-line options fit without a clipped row. */
+  --picker-limit:408px;
+}
+.theme-select .theme-select-menu[data-searchable=true] {
+  --picker-limit:346px;
+  width:min(100vw - 24px,max(254px,var(--picker-width)));
+}
+.theme-select-options {
+  display:block; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:var(--control-border) transparent;
+}
+.theme-select .theme-select-find {
+  flex:none; display:flex; gap:8px; padding:0 7px; margin-bottom:4px;
+  align-items:center; color:var(--muted); border-bottom:1px solid var(--border);
+}
+.theme-select .theme-select-find input[type=search] {
+  width:0; min-width:0; flex:1; height:38px; padding:0;
+  color:var(--text); font:inherit; font-size:13px;
+  border:0; background:none; outline:none; box-shadow:none;
+}
+.theme-select-find input::-webkit-search-cancel-button { display:none; }
+.theme-select .theme-select-find:focus-within { color:var(--accent); border-color:var(--accent); }
+.theme-select .theme-select-find button {
+  flex:none; display:grid; place-items:center; width:28px; height:28px;
+  color:var(--subtext); background:transparent; border:0; border-radius:6px; cursor:pointer;
+}
+.theme-select .theme-select-find button:hover { background:var(--option-hover); }
+.theme-select .theme-select-find small { font-size:11px; font-variant-numeric:tabular-nums; }
+.theme-select-menu::backdrop { background: transparent; }
+.theme-select-option { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 15px; min-height: 36px; padding: 9px 10px; border: 0; border-radius: 7px; color: var(--subtext); background: transparent; text-align: left; font-family: inherit; font-size: 12px; font-weight: 400; line-height: 1.5; cursor: pointer; }
+.theme-select-option > span { overflow-wrap: anywhere; }
+.theme-select-option.highlighted { background: var(--option-hover); color: var(--text); }
+.theme-select-option.selected { color: var(--accent); }
+.theme-select-option:disabled { opacity: .4; cursor: default; }
+.theme-select-option svg { flex: 0 0 auto; }
+.theme-select-empty { display: block; padding: 12px; color: var(--muted); font-size: 12px; }
+
+/* Native semantics and keyboard behaviour, with the same surface as other inputs. */
+@media (forced-colors:none) {
+  input:is([type=checkbox],[type=radio]):not([hidden],[role=switch]) {
+    appearance:none;
+    flex-shrink:0;
+    display:inline-grid;
+    place-content:center;
+    width:17px;
+    height:17px;
+    min-width:15px;
+    min-height:15px;
+    margin:0;
+    padding:0;
+    border:1px solid color-mix(in srgb,var(--subtext) 58%,var(--surface));
+    background:var(--control-bg);
+    border-radius:5px;
+    vertical-align:middle;
+    cursor:pointer;
+  }
+  input:is([type=checkbox],[type=radio]):not([hidden],[role=switch]):is(:checked,[type=checkbox]:indeterminate) {
+    border-color:var(--accent);
+    background:var(--accent);
+    color:var(--on-accent);
+  }
+  input[type=radio]:not([hidden],[role=switch]) { border-radius:50%; }
+  input[type=radio]:not([hidden],[role=switch]):checked::before {
+    content:""; width:7px; height:7px; border-radius:50%; background:currentColor;
+  }
+  input[type=checkbox]:not([hidden],[role=switch]):checked::before {
+    content:""; width:5px; height:9px; border:solid currentColor;
+    border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg);
+  }
+  input[type=checkbox]:not([hidden],[role=switch]):indeterminate::before {
+    content:""; width:9px; height:2px; background:currentColor;
+  }
+  input:is([type=checkbox],[type=radio]):not([hidden],[role=switch]):disabled { opacity:.55; cursor:not-allowed; }
+}
+
+/* Keep the native form, keyboard and validation model. Leave multi-row
+   listboxes, high contrast mode and older picker implementations alone. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  @media (forced-colors: none) {
+    select:not([multiple],[size]),
+    select:not([multiple],[size])::picker(select) {
+      appearance: base-select;
+    }
+    select:not([multiple],[size]) {
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    select:not([multiple],[size]):disabled { cursor: default; }
+    select:not([multiple],[size])::picker-icon {
+      content: "";
+      flex: none;
+      width: 6px;
+      height: 6px;
+      margin: -3px 3px 0 auto;
+      border-right: 1.5px solid var(--subtext);
+      border-bottom: 1.5px solid var(--subtext);
+      transform: rotate(45deg);
+    }
+    select:not([multiple],[size]):open::picker-icon {
+      margin-top: 3px;
+      border-color: var(--accent);
+      transform: rotate(225deg);
+    }
+    select:not([multiple],[size])::picker(select) {
+      padding: 5px;
+      margin-block: 5px;
+      min-width: min(max(11rem, anchor-size(width)), 100vw - 24px);
+      width: max-content;
+      max-width: min(max(24rem, anchor-size(width)), 100vw - 24px);
+      /* Eight standard rows and the surrounding inset. */
+      max-height: min(300px, 46dvh);
+      scroll-padding-block: 5px;
+      overflow: auto;
+      overscroll-behavior: contain;
+      border: 1px solid var(--control-border);
+      border-radius: 12px;
+      color: var(--text);
+      background: var(--surface);
+      box-shadow: var(--menu-shadow);
+      font-size: 13px;
+      text-align: start;
+    }
+    select:not([multiple],[size]) optgroup {
+      padding: 4px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+    }
+    select:not([multiple],[size]) option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 36px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      color: var(--subtext);
+      background: transparent;
+      font: 400 13px/1.45 "Roboto", "Noto Sans KR", sans-serif;
+    }
+    select:not([multiple],[size]) option::checkmark { order: 1; color: var(--accent); }
+    select:not([multiple],[size]) option:enabled { cursor: pointer; }
+    select:not([multiple],[size]) option:enabled:hover { background: var(--option-hover); color: var(--text); }
+    select:not([multiple],[size]) option:checked { background: var(--option-hover); color: var(--accent); font-weight: 600; }
+    select:not([multiple],[size]) option:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    select:not([multiple],[size]) option:checked:focus-visible { outline: 1px solid var(--control-hover-border); outline-offset: -1px; }
+    select:not([multiple],[size]) option:disabled { opacity: .55; }
+  }
+}
+
+/* Preserve native disclosure behaviour and leave bespoke icons in place. */
+:where(details > summary) {
+  display: block;
+  min-height: 32px;
+  padding-block: 6px;
+  border-radius: 7px;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--subtext);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > summary:where(:not(.import-row *, .task-estimate > *, .ws[data-tool=calendar] .hz-plan > *))::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 10px 2px 4px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  transition: transform .16s ease;
+  vertical-align: middle;
+}
+details[open] > summary:where(:not(.import-row *))::before { transform: rotate(45deg) translate(-1px,-1px); }
+:where(details) > summary:hover { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { details > summary::before { transition: none; } }
+
+@media (forced-colors: none) {
+  input:is([type=checkbox],[type=radio]):not([hidden],[role=switch]):enabled:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--option-hover);
+  }
+  progress[value] {
+    appearance: none; border: 0; border-radius: 10px; overflow: hidden;
+    height: 7px; max-width: 100%; background-color: var(--surface1);
+  }
+  progress[value]::-webkit-progress-bar { background: var(--surface1); border-radius: 10px; }
+  progress[value]::-webkit-progress-value { background: var(--tint, var(--accent)); border-radius: 10px; }
+  progress[value]::-moz-progress-bar { background: var(--tint, var(--accent)); border-radius: 10px; }
+}
+
+/* Give icon buttons a full accessible name while keeping the field label separate. */
+button > .control-name {
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  white-space:nowrap; overflow:hidden; clip-path:inset(50%);
+}
+
+/* Keep the native track, progress fill and thumb. Remove text-field chrome
+   on sliders, except for the dedicated playback and volume controls. */
+input[type=range]:not(.song-time input,.nx-volume):not([hidden]) {
+  min-width:0;
+  min-height:30px;
+  border:0;
+  margin:0;
+  padding:0;
+  background:transparent;
+  accent-color:var(--accent);
+  cursor:pointer;
+}
+input[type=range]:disabled { cursor:default; opacity:.55; }
+@media (forced-colors:none) {
+  input[type=color] {
+    cursor:pointer;
+    border-radius:var(--control-radius);
+    background:var(--control-bg);
+    border:1px solid var(--control-border);
+  }
+  input[type=color]::-webkit-color-swatch-wrapper { padding:0; border-radius:inherit; overflow:hidden; }
+  input[type=color]::-webkit-color-swatch { border:0; border-radius:inherit; }
+  input[type=color]::-moz-color-swatch { border:0; border-radius:inherit; }
+  input[type=color]:enabled:hover { border-color:var(--control-hover-border); }
+}

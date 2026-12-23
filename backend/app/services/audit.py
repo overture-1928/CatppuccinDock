@@ -1,4 +1,7 @@
 import ipaddress
+import json
+import re
+import uuid
 import logging
 import os
 import time
@@ -39,3 +42,31 @@ def client_address(request):
 def log_auth_failure(request, status):
     scope = request.url.path.rsplit('/', 1)[-1]
     logger.warning('failure client=%s scope=%s status=%s', client_address(request), scope, status)
+
+
+def request_id(request):
+    # The bundled reverse proxy replaces client-supplied ids.
+    value = request.headers.get('x-request-id', '')
+    return value if re.fullmatch(r'[a-f0-9]{32}', value) else uuid.uuid4().hex
+
+
+def log_access_event(request, status, trace):
+    """Only registered route templates and allowlisted numeric targets enter this log."""
+    route = getattr(request.scope.get('route'), 'path', None)
+    if not route:
+        return
+    privileged = route.startswith(('/api/admin/', '/api/backups/', '/api/auth/oidc/'))
+    account_change = request.method not in ('GET', 'HEAD', 'OPTIONS') and route.startswith(
+        ('/api/auth/', '/api/account/')
+    )
+    if not (privileged or account_change or status in (401, 403, 409, 429) or status >= 500):
+        return
+    event = {
+        'request_id': trace, 'method': request.method, 'route': route, 'status': status,
+        'actor': getattr(request.state, 'audit_actor', None),
+    }
+    for key in ('user_id', 'group_id', 'identity_id'):
+        value = str(request.path_params.get(key, ''))
+        if re.fullmatch(r'[0-9]{1,19}', value):
+            event[key] = int(value)
+    logger.info('audit %s', json.dumps(event, separators=(',', ':')))

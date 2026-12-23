@@ -6,6 +6,8 @@
 !package-lock.json
 !index.html
 !vite.config.js
+!third-party.mjs
+!tsconfig.json
 !nginx.conf
 !nginx-main.conf
 !security-headers.conf

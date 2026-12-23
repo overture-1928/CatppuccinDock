@@ -1,0 +1,232 @@
+.wb-bar {
+  display: grid;
+  grid-template-columns: minmax(50px, 1fr) 2fr auto;
+  gap: 10px;
+  align-items: center;
+}
+.wb-bar i {
+  display: block;
+  height: 7px;
+  background: var(--mauve);
+  border-radius: 6px;
+}
+.wb-spark {
+  display: grid;
+  gap: 7px;
+  color: var(--mauve);
+}
+.wb-spark svg {
+  width: 100%;
+  height: 74px;
+}
+.wb-spark strong {
+  font-size: 18px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.wb-summary button {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  gap: 6px;
+}
+.wb-summary button > span {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  width: 100%;
+  gap: 3px;
+}
+.wb-summary i {
+  background: color-mix(in srgb, var(--mauve) 35%, transparent);
+  height: 6px;
+  border-radius: 2px;
+}
+.wb-summary i:nth-child(3n + 2) {
+  background: color-mix(in srgb, var(--green) 55%, transparent);
+}
+.wb-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.wb-cell {
+  display: flex;
+  flex-direction: column;
+  grid-column: span var(--span);
+  border: 1px solid var(--control-border);
+  border-radius: 13px;
+  background: var(--wash);
+  height: var(--height);
+  min-width: 0;
+  overflow: hidden;
+  transition: opacity 0.15s;
+}
+.wb-cell[data-edit="true"] {
+  height: auto;
+  min-height: 190px;
+  grid-column: span 12;
+  border-color: var(--mauve);
+}
+.wb-cell[data-dragging="true"] {
+  opacity: 0.55;
+}
+.wb-cell-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  color: var(--mauve);
+  border-bottom: 1px solid var(--line);
+}
+.wb-cell-head strong {
+  margin-inline-end: auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wb-cell-head [draggable="true"] {
+  cursor: grab;
+}
+.wb-body,
+.wb-editor {
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.wb-body > * {
+  flex-shrink: 0;
+}
+.wb-body button {
+  align-self: flex-start;
+}
+.wb-body .widget-body {
+  overflow: visible;
+}
+.wb-body a {
+  color: var(--text);
+  text-decoration: none;
+}
+.wb-body a:hover {
+  color: var(--mauve);
+}
+.home-tile > header button.wb-title {
+  margin-right: auto;
+  min-width: 0;
+  color: inherit;
+  padding: 4px 0;
+  justify-content: flex-start;
+}
+.fg .wb-log {
+  max-height: 340px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.55 monospace;
+  background: var(--base);
+  color: var(--text);
+  padding: 12px;
+}
+.editor-dialog.hub-center[data-workbench="true"] {
+  width: min(1100px, calc(100vw - 30px));
+  height: min(900px, calc(100svh - 45px));
+}
+@media (min-width: 900px) {
+  .editor-dialog.hub-center[data-workbench="true"] nav[aria-label="독 센터 메뉴"] {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .wb-cell {
+    grid-column: span 12;
+  }
+  .wb-grid {
+    gap: 8px;
+  }
+  .wb-cell-head {
+    padding: 6px 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wb-cell {
+    animation: wb-in 0.17s ease-out;
+  }
+}
+@keyframes wb-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+.wb-empty {
+  align-self: center;
+  padding: clamp(25px, 12vh, 125px) 4px 20px;
+  text-align: center;
+  font-size: 15px;
+}
+.wb-empty p {
+  font-size: 13px;
+  color: var(--subtext);
+  line-height: 1.7;
+}
+.wb-empty > div {
+  width: 142px;
+  height: 96px;
+  margin: 0 auto 24px;
+  display: grid;
+  grid-template-columns: 5fr 2fr 3fr;
+  grid-template-rows: 1fr 1.4fr;
+  border: 1px solid var(--control-border);
+  padding: 7px;
+  gap: 5px;
+  border-radius: 12px;
+  transform: rotate(-5deg);
+}
+.wb-empty span {
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--mauve) 24%, transparent);
+}
+.wb-empty span:nth-child(2) {
+  grid-column: span 2;
+  background: color-mix(in srgb, var(--green) 30%, transparent);
+}
+.wb-empty span:nth-child(3) {
+  grid-column: span 2;
+  background: color-mix(in srgb, var(--blue) 26%, transparent);
+}
+.wb-body > .fg {
+  margin-block: 0;
+}
+.wb-body > .fg:not(:last-child) {
+  gap: 6px;
+}
+.wb-body > button:last-child {
+  padding-block: 4px;
+}
+.editor-dialog.hub-center[data-workbench="true"] {
+  height: auto;
+  max-height: calc(100svh - 46px);
+}
+.editor-dialog.hub-center[data-workbench="true"] .hc-content {
+  min-height: min(440px, 50svh);
+}
+@media (max-width: 540px) {
+  .editor-dialog.hub-center[data-workbench="true"] .hc-content {
+    min-height: 0;
+    padding-inline: 14px;
+  }
+  .editor-dialog.hub-center[data-quiet="true"] nav[aria-label="독 센터 메뉴"] {
+    display: flex;
+    overflow-x: auto;
+    padding: 2px 10px 8px;
+  }
+  .editor-dialog.hub-center[data-quiet="true"] nav[aria-label="독 센터 메뉴"] button {
+    min-width: 66px;
+  }
+}

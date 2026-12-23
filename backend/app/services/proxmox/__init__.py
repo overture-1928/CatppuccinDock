@@ -2,9 +2,9 @@
 import math
 import time
 from threading import BoundedSemaphore
-from sqlalchemy import select
 
-from app.db.models import ServiceIntegration
+
+from app.modules.proxmox import store
 from app.db.session import SessionLocal
 from app.services.proxmox.client import Client, ProxmoxError, permissions, segment
 
@@ -33,7 +33,7 @@ def inventory(client, config):
         if config.get('nodes') and node not in config['nodes']:
             continue
         kind = source['type']
-        row = {key: number(source.get(key)) for key in ('cpu', 'maxcpu', 'mem', 'maxmem', 'disk', 'maxdisk', 'uptime')}
+        row = {key: number(source.get(key)) for key in ('cpu', 'maxcpu', 'mem', 'maxmem', 'disk', 'maxdisk', 'uptime', 'netin', 'netout')}
         row |= {'node': node, 'type': kind, 'status': str(source.get('status', 'unknown'))[:32], 'name': str(source.get('name') or node)[:120]}
         if kind in ('qemu', 'lxc'):
             vmid = int(number(source.get('vmid')))
@@ -69,7 +69,7 @@ def summary(result):
 def refresh(integration_id, user_id):
     """A DB lease coalesces requests from tabs/workers. No perpetual cluster poll."""
     with SessionLocal.begin() as db:
-        row = db.scalar(select(ServiceIntegration).where(ServiceIntegration.id == integration_id, ServiceIntegration.user_id == user_id).with_for_update())
+        row = store.find(db, integration_id, user_id, lock=True)
         if not row:
             raise ProxmoxError('연동을 찾을 수 없습니다.', 404)
         now = time.time()
@@ -94,12 +94,21 @@ def refresh(integration_id, user_id):
         if acquired:
             check_slots.release()
     with SessionLocal.begin() as db:
-        row = db.scalar(select(ServiceIntegration).where(ServiceIntegration.id == integration_id, ServiceIntegration.user_id == user_id).with_for_update())
+        row = store.find(db, integration_id, user_id, lock=True)
         if row and row.revision == revision and row.checking_until == lease:
             row.checking_until = 0
+            from app.modules.hub.worker import connection_event
+            maintenance = connection_event(db, row, error)
             row.error = error
             if result is not None and not error:
-                row.result, row.checked_at = result, time.time()
+                row.result, row.checked_at = {**result, **maintenance}, time.time()
+                from app.modules.hub.content.library import observe
+                from app.modules.hub.infrastructure.fleet import observe as record_fleet
+                record_fleet(db, row, result, row.checked_at)
+                metrics = summary(result)
+                observe(db, row, {'metrics': {k: v['value'] if isinstance(v,dict) else v for k,v in metrics.items()}},row.checked_at)
+            elif maintenance or '_maintenance' in row.result:
+                row.result = {**{k: v for k, v in row.result.items() if k != '_maintenance'}, **maintenance}
 
 
 def public(row, bookmark_ids=None):

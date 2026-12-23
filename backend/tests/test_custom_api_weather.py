@@ -77,7 +77,7 @@ class CustomAPIRoutes(unittest.TestCase):
         self.assertEqual(source['custom_api']['endpoint'], 'links')
         path = '/api/admin/proxy-sources/'+source['id']
         self.assertEqual(self.client.put(path, json=payload | {'token': None}, headers=HEADERS).status_code, 200)
-        with patch('app.api.proxy.fetch_hosts', return_value=[{'name': 'App', 'url': 'https://app.test'}]):
+        with patch('app.modules.proxy.router.fetch_hosts', return_value=[{'name': 'App', 'url': 'https://app.test'}]):
             result = self.client.post(path+'/preview', json={}, headers=HEADERS)
         self.assertEqual(result.status_code, 200, result.text)
         self.assertEqual(result.json()['entries'][0]['name'], 'App')
@@ -115,7 +115,7 @@ class CustomAPIRoutes(unittest.TestCase):
         self.setup_owner()
         response = self.client.put('/api/admin/settings', json={'search_engine': 'g', 'timezone': 'Asia/Seoul', 'weather_location': 'Seoul', 'temperature_scale': 'F'}, headers=HEADERS)
         self.assertEqual(response.status_code, 200, response.text)
-        with patch('app.api.weather.current_weather', return_value={'available': True, 'temperature': 19.5}) as mocked:
+        with patch('app.modules.weather.router.current_weather', return_value={'available': True, 'temperature': 19.5}) as mocked:
             self.assertEqual(self.client.get('/api/weather').json()['temperature'], 19.5)
             mocked.assert_awaited_once_with('Seoul', 'F')
 
@@ -133,14 +133,15 @@ class WeatherTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(request.url.params['name'], '서울')
                 return httpx.Response(200, json={'results': [{'name': '서울', 'country': '대한민국', 'latitude': 37.57, 'longitude': 126.98}]})
             self.assertEqual(request.url.host, 'api.open-meteo.com')
-            self.assertEqual(request.url.params['current'], 'temperature_2m')
+            self.assertEqual(request.url.params['current'], 'temperature_2m,weather_code')
             self.assertEqual(request.url.params['temperature_unit'], 'fahrenheit')
-            return httpx.Response(200, json={'current': {'temperature_2m': 68.0, 'time': '2026-10-20T16:15'}})
+            return httpx.Response(200, json={'current': {'temperature_2m': 68.0, 'weather_code': 61, 'time': '2026-10-20T16:15'}})
         original = httpx.AsyncClient
         with patch('app.services.weather.httpx.AsyncClient', side_effect=lambda **kw: original(transport=httpx.MockTransport(handler), **kw)):
             result = await weather.current_weather('서울', 'F')
             self.assertTrue(result['available'])
             self.assertEqual(result['temperature'], 68.0)
+            self.assertEqual(result['weather_code'], 61)
             self.assertEqual(await weather.current_weather('서울', 'F'), result)
         self.assertEqual(len(calls), 2)
 

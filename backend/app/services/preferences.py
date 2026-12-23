@@ -3,7 +3,7 @@ from app.db.models import PersonalPreference, Setting
 
 
 def defaults(config):
-    return {'search_engine':config['search']['default'], 'clock_format':config['clock'].get('format','24h'),
+    return {'language':'ko','search_engine':config['search']['default'], 'clock_format':config['clock'].get('format','24h'),
             'timezone':config['clock'].get('timezone','Asia/Seoul'), 'weather_location':config['temperature']['location'],
             'temperature_scale':config['temperature']['scale'], 'animation_mode':'system' if config.get('tabAnimation',True) else 'off'}
 

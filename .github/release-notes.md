@@ -1,5 +1,7 @@
 CatppuccinDock **@@TAG@@** · AMD64 / ARM64
 
+배포 압축본의 `docs/operations/enterprise.md`에서 복제 구성과 복구 절차를 확인하세요. 보안 제보 경로는 `SECURITY.md`, 지원 범위와 배포 전 확인할 사항은 `SUPPORT.md`와 `NOTICE.md`에 있습니다.
+
 ## Docker 이미지
 
 | 서비스 | 이미지 |
@@ -56,7 +58,7 @@ chmod 600 .env
 ${EDITOR:-vi} .env
 ```
 
-`POSTGRES_PASSWORD`, `ADMIN_SETUP_CODE`, `AUTH_ENCRYPTION_KEY`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `GARAGE_RPC_SECRET`를 모두 채웁니다. [키별 생성 형식](https://github.com/@@REPOSITORY@@/blob/@@TAG@@/docs/secrets.md#저장할-시크릿)을 참고하세요. 파일 준비 후 이미지를 직접 받고 Compose로 실행합니다.
+`POSTGRES_PASSWORD`, `ADMIN_SETUP_CODE`, `AUTH_ENCRYPTION_KEY`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `GARAGE_RPC_SECRET`를 모두 채웁니다. [키별 생성 형식](https://github.com/@@REPOSITORY@@/blob/@@TAG@@/docs/operations/secrets.md#저장할-시크릿)을 참고하세요. 파일 준비 후 이미지를 직접 받고 Compose로 실행합니다.
 
 ```bash
 docker pull @@IMAGE_PREFIX@@-frontend:@@VERSION@@
@@ -77,7 +79,7 @@ infisical sm run --projectId '<PROJECT_ID>' --env prod -- \
   docker compose --env-file /dev/null up -d
 ```
 
-Infisical이 실행 환경변수로 주입하며 로컬 `.env`는 읽거나 만들지 않습니다. 다른 저장소도 같은 이름의 환경변수를 주입하면 사용할 수 있습니다. [인증·업데이트·시크릿 저장소 설정](https://github.com/@@REPOSITORY@@/blob/@@TAG@@/docs/secrets.md)
+Infisical이 실행 환경변수로 주입하며 로컬 `.env`는 읽거나 만들지 않습니다. 다른 저장소도 같은 이름의 환경변수를 주입하면 사용할 수 있습니다. [인증·업데이트·시크릿 저장소 설정](https://github.com/@@REPOSITORY@@/blob/@@TAG@@/docs/operations/secrets.md)
 
 ## 기존 설치 업데이트
 
@@ -99,9 +101,9 @@ IMAGE_TAG=@@VERSION@@
 
 Infisical 사용 시 저장소의 이미지 설정을 변경하고 각 Compose 명령을 `infisical sm run … -- docker compose --env-file /dev/null …`로 실행하세요. Compose 구성이 바뀐 릴리즈에서만 새 파일을 받아 기존 설정과 비교해 반영합니다. `.env`는 다시 내려받거나 덮어쓰지 않습니다. 같은 디렉터리·Compose 프로젝트 이름을 사용하면 기존 데이터 볼륨을 계속 사용합니다.
 
-DB·Garage 엔진을 갱신해야 한다면 [DB·스토리지 업데이트 절차](https://github.com/@@REPOSITORY@@/blob/@@TAG@@/docs/storage.md#dbgarage-업데이트)를 따릅니다. 이 릴리즈의 앱 이미지 갱신과 엔진 메이저 업그레이드는 별개입니다.
+DB·Garage 엔진을 갱신해야 한다면 [DB·스토리지 업데이트 절차](https://github.com/@@REPOSITORY@@/blob/@@TAG@@/docs/operations/storage.md#dbgarage-업데이트)를 따릅니다. 이 릴리즈의 앱 이미지 갱신과 엔진 메이저 업그레이드는 별개입니다.
 
-[전체 배포 안내](https://github.com/@@REPOSITORY@@/blob/@@TAG@@/docs/containers.md) · [백업·스토리지 운영](https://github.com/@@REPOSITORY@@/blob/@@TAG@@/docs/storage.md)
+[전체 배포 안내](https://github.com/@@REPOSITORY@@/blob/@@TAG@@/docs/operations/containers.md) · [백업·스토리지 운영](https://github.com/@@REPOSITORY@@/blob/@@TAG@@/docs/operations/storage.md)
 
 ---
 

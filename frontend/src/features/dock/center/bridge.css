@@ -1,0 +1,428 @@
+/* The selected transition applies to the dock snapshots and both bookmark panels. */
+:root[data-dock-effect]::view-transition-group(dock-panel),
+:root[data-dock-effect]::view-transition-new(dock-panel),
+:root[data-dock-effect]::view-transition-old(dock-panel) {
+  animation-duration: calc(0.4s * var(--dock-rate));
+}
+:root[data-dock-effect] .startpage-content[data-slide] {
+  animation-duration: calc(0.28s * var(--dock-rate));
+}
+@keyframes panel-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes panel-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes panel-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes panel-zoom-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.055);
+  }
+}
+:root[data-dock-effect="fade"]::view-transition-new(dock-panel),
+:root[data-dock-effect="fade"] .startpage-content[data-slide] {
+  animation-name: panel-fade-in;
+}
+:root[data-dock-effect="fade"]::view-transition-old(dock-panel),
+:root[data-dock-effect="fade"] .startpage-content[data-slide][inert] {
+  animation-name: panel-fade-out;
+}
+:root[data-dock-effect="zoom"]::view-transition-new(dock-panel),
+:root[data-dock-effect="zoom"] .startpage-content[data-slide] {
+  animation-name: panel-zoom-in;
+}
+:root[data-dock-effect="zoom"]::view-transition-old(dock-panel),
+:root[data-dock-effect="zoom"] .startpage-content[data-slide][inert] {
+  animation-name: panel-zoom-out;
+}
+.rotation-controls {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  align-items: center;
+  color: var(--start-subtext);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.rotation-controls small {
+  color: var(--tab-flavour);
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 630px) {
+  .rotation-controls small,
+  .rotation-controls button span {
+    display: none;
+  }
+  .rotation-controls {
+    gap: 0;
+  }
+}
+.rotation-controls button,
+.bridge-search button,
+.navidrome-panel button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 6px;
+}
+.rotation-controls button:hover,
+.bridge-search button:hover,
+.navidrome-panel button:hover {
+  color: var(--accent);
+  background: var(--surface-raised);
+}
+.bridge-search {
+  font-size: 13px;
+}
+.bridge-search .portal-search-row {
+  width: 100%;
+  text-align: left;
+  padding-inline: 20px;
+  min-width: 0;
+}
+.bridge-search .portal-search-row span,
+.bridge-search .portal-search-row small {
+  min-width: 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.assistant-box,
+.bridge-body,
+.bridge-scroll,
+.navidrome-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.assistant-box {
+  padding: 12px 16px;
+  background: var(--surface-raised);
+  border-radius: 9px;
+  margin: 4px 12px;
+}
+.assistant-box select,
+.navidrome-panel select,
+.navidrome-panel input {
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px;
+  border-radius: 6px;
+}
+.assistant-box input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.bridge-copy,
+.bridge-article,
+.bridge-body,
+.bridge-scroll,
+.bridge-article h2 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.bridge-body,
+.bridge-scroll {
+  white-space: normal;
+}
+.reading-pin {
+  max-height: 40%;
+  overflow: auto;
+  flex: none;
+  font-size: 13px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+.reading-pin summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.reading-pin .bridge-copy {
+  max-height: 140px;
+  overflow: auto;
+  margin: 6px 0;
+}
+.bridge-article img,
+.bridge-shot,
+.hub-preview img.bridge-shot {
+  max-width: 100%;
+  max-height: 420px;
+  border-radius: 6px;
+  object-fit: contain;
+  display: block;
+  margin: auto;
+}
+.hub-preview img.bridge-shot {
+  max-height: 136px;
+}
+.hub-preview small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bridge-scroll {
+  max-height: 260px;
+  overflow: auto;
+}
+.bridge-scroll button {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+  flex-shrink: 0;
+}
+.hc-content pre,
+.assistant-box pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  background: var(--base);
+  padding: 12px;
+  border-radius: 8px;
+  font: 12px/1.6 monospace;
+  max-height: 240px;
+}
+.bridge-fleet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 8px;
+}
+.bridge-fleet meter {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.knowledge-map {
+  width: 100%;
+  background: var(--surface);
+  border-radius: 12px;
+}
+.knowledge-map line {
+  stroke: var(--border);
+  stroke-width: 2;
+}
+.knowledge-map circle {
+  fill: var(--accent);
+}
+.knowledge-map g {
+  cursor: pointer;
+  fill: var(--text);
+  font-size: 13px;
+}
+.knowledge-map g:hover circle {
+  fill: var(--green);
+}
+.heat-strip,
+.heat-scale,
+.uptime-grid,
+.alignment-preview {
+  display: grid;
+  gap: 3px;
+}
+.heat-strip {
+  grid-template-columns: 14px repeat(24, 1fr);
+}
+.heat-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--subtext);
+  margin-left: 16px;
+}
+.uptime-grid {
+  grid-template-columns: repeat(13, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+}
+.hc-content .uptime-grid button[aria-pressed="true"] {
+  outline-offset: 1px;
+}
+.hc-content .uptime-grid button[data-level] {
+  aspect-ratio: auto;
+  height: clamp(17px, 3vh, 24px);
+}
+.hc-content :is(.heat-strip, .uptime-grid) button {
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--border);
+  width: 100%;
+  height: auto;
+  border: 0;
+}
+.hc-content .uptime-grid [data-level="good"] {
+  background: var(--green);
+}
+.hc-content .uptime-grid [data-level="warn"] {
+  background: var(--peach);
+}
+.hc-content .uptime-grid [data-level="down"] {
+  background: var(--red);
+}
+.hc-content .uptime-grid [aria-pressed="true"],
+.hc-content .heat-strip button:hover {
+  outline: 2px solid var(--text);
+}
+.alignment-preview {
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: 12px;
+  max-height: 300px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--base);
+}
+.hc-content .alignment-preview button {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 3px;
+  height: auto;
+}
+.hc-content button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.music .music-top {
+  position: relative;
+}
+.music .navidrome-panel {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  z-index: 8;
+  max-height: 245px;
+  overflow: auto;
+  padding: 10px;
+}
+.music .navidrome-panel form {
+  flex-wrap: wrap;
+  display: flex;
+  height: auto;
+}
+.music .navidrome-panel button {
+  width: auto;
+  height: auto;
+}
+.music .navidrome-panel input,
+.music .navidrome-panel select {
+  flex: 1;
+  min-width: 108px;
+}
+@media (max-width: 510px) {
+  .heat-strip {
+    gap: 1px;
+  }
+  .rotation-controls {
+    font-size: 11px;
+  }
+  .music .music-top {
+    flex-wrap: wrap;
+  }
+  .music .music-top > form {
+    min-width: 120px;
+  }
+}
+.hc-content .hc-row[data-selected="true"],
+.ws .day-event[data-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-radius: 8px;
+  box-shadow: inset 3px 0 var(--accent);
+  padding-inline: 10px;
+}
+.assistant-box pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 160px;
+  overflow: auto;
+  font-size: 12px;
+}
+
+.knowledge-path {
+  margin: 0;
+  padding: 0 0 0 6px;
+  list-style: none;
+}
+.knowledge-path li {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding-left: 18px;
+}
+.knowledge-path li + li {
+  padding-top: 5px;
+}
+.knowledge-path li::before {
+  position: absolute;
+  left: -3px;
+  bottom: 13px;
+  width: 7px;
+  height: 7px;
+  content: "";
+  border-radius: 50%;
+  background: var(--accent);
+}
+.knowledge-path li + li::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  bottom: 22px;
+  left: 0;
+  border-left: 1px solid var(--border);
+}
+.knowledge-path button, .knowledge-path small {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.knowledge-map g:focus-visible circle {
+  fill: var(--green);
+}
+

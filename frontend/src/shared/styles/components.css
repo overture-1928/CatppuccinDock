@@ -1,0 +1,297 @@
+/* BackgroundArtwork */
+
+.background-credit {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  opacity: 0;
+  pointer-events: none;
+}
+.startpage-art:hover .background-credit,
+.startpage-art:focus-within .background-credit {
+  opacity: 1;
+  pointer-events: auto;
+}
+.startpage-art .background-credit[data-dismissed="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.background-credit-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--base) 90%, transparent);
+  font-size: 10px;
+  text-decoration: none;
+}
+.background-credit-trigger:hover,
+.background-credit-trigger:focus-visible {
+  color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.background-credit-panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--menu-shadow);
+  font:
+    12px/1.6 "Nunito",
+    "Noto Sans KR",
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.background-credit-panel:not([data-open="true"]) {
+  display: none;
+}
+.background-credit-panel strong {
+  font-size: 13px;
+}
+.background-credit-panel dl {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.background-credit-panel dl > div {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 8px;
+}
+.background-credit-panel dt {
+  color: var(--subtext);
+}
+.background-credit-panel dd {
+  margin: 0;
+}
+.background-credit-panel a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.background-credit-panel svg {
+  display: inline;
+  vertical-align: middle;
+}
+@media (hover: none) {
+  .background-credit {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* IconPicker */
+
+.icon-picker-actions > .icon-picker-current {
+  flex: 1 1 200px;
+  width: auto;
+  min-width: 0;
+}
+
+/* UploadedIconPicker */
+
+.uploaded-icon-picker {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.uploaded-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+  gap: 8px;
+  max-height: 310px;
+  overflow: auto;
+  padding: 2px;
+}
+.uploaded-icon-tile {
+  position: relative;
+  min-width: 0;
+}
+.uploaded-icon-choice {
+  display: grid;
+  width: 100%;
+  min-height: 100px;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  padding: 20px 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--surface-raised);
+  cursor: pointer;
+}
+.uploaded-icon-choice[aria-pressed="true"],
+.uploaded-icon-choice:hover {
+  border-color: var(--accent);
+}
+.uploaded-icon-choice .dock-bookmark-icon {
+  width: 36px;
+  height: 36px;
+}
+.uploaded-icon-choice > span:last-child {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+}
+.uploaded-icon-delete {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  background: var(--surface);
+}
+.uploaded-icon-delete:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.uploaded-icon-confirm {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.uploaded-icon-confirm p {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+/* LoginDevices */
+
+.login-devices .card-heading {
+  flex-direction: row;
+  align-items: flex-start;
+}
+.login-devices .icon-button {
+  font-size: inherit;
+}
+.device-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.login-device {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 0;
+}
+.current-device {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.device-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  color: var(--accent);
+  background: var(--surface-raised);
+}
+.device-info {
+  flex: 1;
+  min-width: 0;
+}
+.device-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+.device-info p {
+  margin: 5px 0 0;
+  color: var(--subtext);
+  font-size: 11px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.device-info p > span,
+.device-info time {
+  color: var(--text);
+}
+.device-info .device-expiry {
+  color: var(--subtext);
+}
+.device-logout {
+  flex: 0 0 auto;
+}
+.device-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  color: var(--subtext);
+  font-size: 12px;
+}
+.device-empty,
+.device-note {
+  margin-top: 16px;
+}
+.device-bulk {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.device-bulk p {
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+.spinning {
+  animation: device-spin 1s linear infinite;
+}
+@keyframes device-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 600px) {
+  .login-device {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+  }
+  .device-icon {
+    align-self: flex-start;
+  }
+  .device-info {
+    flex-basis: calc(100% - 46px);
+  }
+  .device-logout {
+    margin-left: auto;
+  }
+  .device-expiry {
+    display: block;
+  }
+}
+.dock-bookmark-icon { display: inline-flex; width: 20px; height: 20px; flex: 0 0 auto; align-items: center; justify-content: center; }
+.dock-bookmark-icon svg { display: block; width: 100%; height: 100%; }
+.dock-bookmark-icon > span { display: block; width: 100%; height: 100%; }
+.dock-bookmark-icon > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.dock-icon-mask { background-color: currentColor; mask-size: contain; mask-position: center; mask-repeat: no-repeat; -webkit-mask-size: contain; -webkit-mask-position: center; -webkit-mask-repeat: no-repeat; }
+.service-status-dot{display:inline-block;flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:var(--muted);font-style:normal;}
+.service-status-up{background:var(--green);box-shadow:0 0 6px color-mix(in srgb,var(--green) 30%,transparent);}
+.service-status-down{background:var(--red);}

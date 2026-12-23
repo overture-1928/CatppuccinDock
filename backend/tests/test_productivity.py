@@ -32,9 +32,9 @@ class ProductivityTests(unittest.TestCase):
         portal=self.portal(member);self.assertEqual(portal['search']['default'],'y');self.assertEqual(portal['clock']['timezone'],'Asia/Tokyo');self.assertEqual(portal['clock']['format'],'12h');self.assertEqual(portal['animationMode'],'on')
         self.assertEqual(self.client.get('/api/admin/settings').json(),default)
         self.assertNotEqual(self.portal()['search']['default'],'y')
-        with patch('app.api.weather.current_weather',return_value={'available':False}) as weather:
+        with patch('app.modules.weather.router.current_weather',return_value={'available':False}) as weather:
             member.get('/api/weather');weather.assert_awaited_once_with('Tokyo','F')
-        with patch('app.api.weather.current_weather',return_value={'available':False}) as weather:
+        with patch('app.modules.weather.router.current_weather',return_value={'available':False}) as weather:
             member.post('/api/weather/refresh',headers=HEADERS);weather.assert_awaited_once_with('Tokyo','F',force=True)
         member.put('/api/account/preferences',json={},headers=HEADERS)
         self.assertEqual(self.portal(member)['temperature']['location'],default['weather_location'])
@@ -62,11 +62,97 @@ class ProductivityTests(unittest.TestCase):
         self.client.post('/api/trash/'+deleted['trash_id']+'/restore',headers=HEADERS)
         self.assertTrue(self.client.get('/api/bookmarks/'+link['id']).json()['favorite'])
 
+    def test_batch_favorites_reject_stale_and_foreign_selections_atomically(self):
+        self.setup_owner()
+        member = self.member()
+        ids = [r['id'] for r in self.links() if not r['favorite']][:3]
+        self.assertEqual(len(ids), 3)
+        other = self.links(member)[0]['id']
+        path = '/api/bookmark-tools/favorites'
+
+        def apply(selected, value=True):
+            return self.client.put(path, json={'ids':selected, 'favorite':value}, headers=HEADERS)
+
+        def marked():
+            return [r['id'] for r in self.links() if r['id'] in ids and r['favorite']]
+
+        self.assertEqual(self.client.put(path, json={'ids':ids,'favorite':True}).status_code, 403)
+        for selection in ([], ids + ids, [''], [str(n) for n in range(501)]):
+            self.assertEqual(apply(selection).status_code, 422)
+        self.assertEqual(apply(ids + [other]).status_code, 409)
+        self.assertEqual(marked(), [])
+        self.assertEqual(apply(ids[:2]).json(), {'changed':2,'favorite':True})
+        self.assertEqual(apply(ids).status_code, 409)
+        self.assertEqual(marked(), ids[:2])
+        self.assertEqual(apply(ids[:1], False).status_code, 200)
+        self.assertEqual(apply(ids[:2], False).status_code, 409)
+        self.assertEqual(marked(), ids[1:2])
+
+    def test_favorite_shelf_order_is_scoped_and_separate_from_category_positions(self):
+        self.setup_owner()
+        member = self.member()
+        original = self.links()
+        order = [row['id'] for row in original[:3]][::-1]
+        payload = self.client.get('/api/hub').json()
+        settings = payload['settings']
+        prefs = {'order':order, 'current_tab':True}
+        settings['extra']['favoriteShelf'] = prefs
+        data = {'settings':settings, 'revision':payload['revision']}
+        self.client.put('/api/hub', json=data, headers=HEADERS).raise_for_status()
+        self.assertEqual(self.client.get('/api/hub').json()['settings']['extra']['favoriteShelf'], prefs)
+        self.assertEqual(member.get('/api/hub').json()['settings']['extra']['favoriteShelf']['order'], [])
+        self.assertEqual(self.links(), original)
+        self.assertEqual(self.client.put('/api/hub', json=data, headers=HEADERS).status_code, 409)
+        prefs['order'] = order + order
+        self.assertEqual(self.client.put('/api/hub', json=data, headers=HEADERS).status_code, 422)
+
+    def test_selective_visit_cleanup_is_atomic_private_and_backfills_the_shelf(self):
+        self.setup_owner()
+        member = self.member()
+        path = '/api/bookmark-tools/recent'
+        def visit(key):
+            self.client.post('/api/bookmark-tools/' + key + '/visit', headers=HEADERS).raise_for_status()
+        def remove(visits, client=None, headers=HEADERS):
+            return (client or self.client).post(path + '/remove', json={'visits': visits}, headers=headers)
+        ids = [link['id'] for link in self.links()][:13]
+        for key in ids:
+            visit(key)
+        visit(ids[-1])
+        snapshot = self.client.get(path).json()
+        items = snapshot['items']
+        self.assertEqual([r['id'] for r in items], ids[::-1])
+        self.assertEqual(set(items[0]), {'id', 'count', 'at'})
+        self.assertEqual(items[0]['count'], 2)
+        self.assertEqual(member.get(path).json()['items'], [])
+        self.assertEqual(TestClient(app).get(path).status_code, 401)
+        selection = {r['id']: r['at'] for r in items[:2]}
+        self.assertEqual(remove(selection, member).status_code, 409)
+        self.assertEqual(remove(selection, headers={}).status_code, 403)
+        self.assertEqual(remove({}).status_code, 422)
+        self.assertEqual(remove({str(i): 1 for i in range(501)}).status_code, 422)
+        visit(ids[-2])
+        self.assertEqual(remove(selection).status_code, 409)
+        self.assertEqual(self.client.delete(path, params={'before':snapshot['as_of']}, headers=HEADERS).status_code, 409)
+        self.assertEqual(len(self.client.get(path).json()['items']), len(ids))
+        fresh = self.client.get(path).json()['items']
+        remaining = remove({r['id']:r['at'] for r in fresh[:2]}).json()['items']
+        self.assertEqual(remaining, fresh[2:])
+        self.assertEqual(self.portal()['recentBookmarks'], ids[:-2][::-1][:12])
+        self.assertEqual(self.client.get('/api/hub/desk').json()['opened'], ids[:-2])
+        self.assertEqual([v['id'] for v in self.links()][:len(ids)], ids)
+
     def test_hidden_shared_bookmarks_cannot_be_favorited_tracked_or_bulk_edited(self):
         self.setup_owner();member=self.member();link=self.links(member)[0]
+        member.post('/api/bookmark-tools/'+link['id']+'/visit',headers=HEADERS).raise_for_status()
+        history = '/api/bookmark-tools/recent'
+        visit = member.get(history).json()['items'][0]
         with SessionLocal.begin() as db:
             managed=SharedLink(name='Private',url='https://shared.test/',icon='world',source_name='Fixture',published=True,access_mode='restricted')
             db.add(managed);db.flush();sid=managed.id;db.add(SharedPlacement(bookmark_id=link['id'],link_id=sid))
+        self.assertEqual(member.get(history).json()['items'], [])
+        self.assertEqual(member.put('/api/bookmark-tools/favorites', headers=HEADERS,
+                                     json={'ids':[link['id']], 'favorite':True}).status_code, 409)
+        self.assertEqual(member.post(history+'/remove', json={'visits': {link['id']: visit['at']}}, headers=HEADERS).status_code,409)
         self.assertEqual(member.put('/api/bookmark-tools/'+link['id']+'/favorite',json={'favorite':True},headers=HEADERS).status_code,404)
         self.assertEqual(member.post('/api/bookmark-tools/'+link['id']+'/visit',headers=HEADERS).status_code,404)
         self.assertEqual(member.post('/api/bookmark-tools/bulk',json={'action':'delete','ids':[link['id']]},headers=HEADERS).status_code,409)
@@ -109,6 +195,64 @@ class ProductivityTests(unittest.TestCase):
             managed=SharedLink(name='Moved',url='https://changed.test/',icon='world',source_name='Fixture',published=True)
             db.add(managed);db.flush();db.add(SharedPlacement(bookmark_id=duplicate['id'],link_id=managed.id))
         self.assertEqual(self.client.get('/api/bookmark-tools/duplicates').json(),[])
+
+    def test_duplicate_review_rechecks_all_members_and_retains_a_copy(self):
+        self.setup_owner()
+        source = self.links()[0]
+        other = self.client.post('/api/bookmarks', json={
+            'category_id': source['category_id'], 'url': source['url'], 'name': '두 번째',
+        }, headers=HEADERS).json()['id']
+        def report():
+            return next(group for group in self.client.get('/api/bookmark-tools/duplicates').json()
+                        if any(item['id'] == other for item in group['bookmarks']))
+        before = report()
+        revision = before['revision']
+        ids = [source['id'], other]
+        self.assertEqual(self.bulk(ids, 'delete', expected_duplicates={other: revision}).status_code, 422)
+        self.assertEqual(self.bulk(ids, 'delete', expected_duplicates=dict.fromkeys(ids, revision)).status_code, 409)
+        self.client.post('/api/bookmark-tools/'+source['id']+'/visit', headers=HEADERS)
+        self.assertEqual(self.bulk([other], 'delete', expected_duplicates={other: revision}).status_code, 409)
+        fresh = report()
+        self.assertNotEqual(revision, fresh['revision'])
+        self.assertEqual(next(row['visits'] for row in fresh['bookmarks'] if row['id'] == source['id']), 1)
+        result = self.bulk([other], 'delete', expected_duplicates={other: fresh['revision']})
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertNotIn(other, {x['id'] for x in self.links()})
+        undo = self.client.post('/api/trash/'+result.json()['undo_id']+'/restore', headers=HEADERS)
+        self.assertEqual(undo.status_code, 200, undo.text)
+        self.assertIn(other, {x['id'] for x in self.links()})
+
+    def test_duplicate_review_protects_annotations_without_returning_content(self):
+        self.setup_owner()
+        source = self.links()[0]
+        other = self.client.post('/api/bookmarks', json={
+            'category_id': source['category_id'], 'url':source['url'], 'name':'기록 포함',
+            'annotation': {'before': {'tags': [], 'note': ''},
+                           'after': {'tags': ['private-tag'], 'note': 'hidden-text'}},
+        }, headers=HEADERS)
+        self.assertEqual(other.status_code, 200, other.text)
+        key = other.json()['id']
+        response = self.client.get('/api/bookmark-tools/duplicates')
+        self.assertNotIn('hidden-text', response.text)
+        self.assertNotIn('private-tag', response.text)
+        group = next(g for g in response.json() if any(row['id'] == key for row in g['bookmarks']))
+        item = next(row for row in group['bookmarks'] if row['id'] == key)
+        self.assertEqual(set(item['protected_by']), {'tags', 'note'})
+        self.assertEqual(self.bulk([key], 'delete', expected_duplicates={key:group['revision']}).status_code, 409)
+        path = '/api/hub/wave/companion'
+        current = self.client.get(path).json()
+        current['spaces'] = [{'id':source['id'], 'note':'workspace-secret'}]
+        result = self.client.put(path, json=current, headers=HEADERS)
+        self.assertEqual(result.status_code, 200, result.text)
+        updated = self.client.get('/api/bookmark-tools/duplicates')
+        self.assertNotIn('workspace-secret', updated.text)
+        original = next(row for g in updated.json() for row in g['bookmarks'] if row['id']==source['id'])
+        self.assertIn('workspace', original['protected_by'])
+        member = self.member()
+        self.assertNotIn(key, member.get('/api/bookmark-tools/duplicates').text)
+        self.assertEqual(member.post('/api/bookmark-tools/bulk', headers=HEADERS, json={
+            'ids': [key], 'action': 'delete', 'expected_duplicates': {key: group['revision']},
+        }).status_code, 409)
 
     def test_backup_preserves_favorites_and_preferences_and_undo_restores_prior_preferences(self):
         self.setup_owner();link=self.links()[0]

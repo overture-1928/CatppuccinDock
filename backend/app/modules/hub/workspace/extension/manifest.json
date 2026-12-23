@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "CatppuccinDock 북마크",
+  "version": "1.6.0",
+  "description": "현재 페이지를 내 독에서 분류하고 저장합니다.",
+  "action": { "default_popup": "popup.html" },
+  "optional_permissions":["tabs"],
+  "permissions": ["activeTab", "storage", "scripting", "sidePanel"],
+  "optional_host_permissions":["https://*/*","http://*/*"],
+  "side_panel":{"default_path":"side.html"}
+}

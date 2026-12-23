@@ -1,0 +1,114 @@
+/* Keep the editor legible even while previewing identical foreground and background. */
+.hub-center[data-palette=true] {
+  --base: var(--default-base);
+  --surface: var(--default-surface);
+  --text: var(--default-text);
+  --border: var(--default-border);
+  --accent: var(--default-mauve);
+  --on-accent: var(--default-on-accent);
+  --red: var(--default-red);
+  --green: var(--default-green);
+  --control-border: color-mix(in srgb, var(--text) 16%, transparent);
+}
+.palette {
+  container-type:inline-size;
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+}
+.palette .palette-groups button {
+  min-height:34px;
+  border-color:transparent;
+  background:transparent;
+  color:var(--subtext);
+  padding:4px 7px;
+}
+.palette-sample {
+  padding:10px;
+  border-radius:13px;
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+.palette-fold > .palette-sample::before { display:none; }
+.palette-fold[open] .palette-sample svg { transform:rotate(180deg); }
+.palette-sample svg { flex:none; margin-left:4px; }
+.palette-sample .palette-dots { margin-left:auto; }
+.palette-sample > span {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  border:1px solid;
+  border-radius:9px;
+  padding:10px 14px;
+}
+.palette-sample strong { display:block; font-size:14px; }
+.palette-sample > span > span { font-size:12px; font-weight:600; }
+.palette-body { display:flex; flex-direction:column; gap:11px; }
+.palette-dots { display:flex; padding-right:5px; }
+.palette-dots i { width:25px; height:25px; margin-right:-5px; border-radius:50%; box-shadow:0 0 0 2px rgb(0 0 0 / 10%); }
+.palette-ratings, .palette-actions, .palette-groups {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.palette-ratings { font:500 12px/1.4 "Roboto",sans-serif; gap:6px 14px; }
+.palette-ratings span { display:inline-flex; gap:4px; align-items:center; color:var(--subtext); }
+.palette-ratings span svg { color:var(--green); }
+.palette-ratings [data-low=true] { color:var(--red); }
+.palette-ratings button, .palette-groups button:last-child { margin-left:auto; }
+.palette .palette-groups button[aria-pressed=true] { color:var(--accent); background:var(--wash); }
+.palette-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.palette-entry {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 78px 32px;
+  gap:4px;
+  align-items:center;
+  padding:4px 5px 4px 9px;
+  border-radius:10px;
+  background:var(--control-bg);
+  border:1px solid var(--line);
+}
+.palette-entry[data-custom=true] { border-color:color-mix(in srgb,var(--accent) 38%,transparent); }
+.palette-entry:focus-within { border-color:var(--accent); }
+.hub-center .palette-entry label { gap:6px; overflow-wrap:anywhere; font-weight:600; }
+.hub-center .palette-entry input[type=color] { width:29px; height:29px; flex-shrink:0; border-radius:50%; padding:0; overflow:hidden; }
+.hub-center .palette-entry input.palette-code {
+  min-width:0;
+  text-align:center;
+  padding:6px 2px;
+  font:12px/1.4 ui-monospace,monospace;
+  background:var(--surface);
+  border-color:transparent;
+}
+.palette-entry .palette-code[aria-invalid=true] { color:var(--red); }
+.palette-entry small { grid-column:1 / -1; }
+.hub-center .palette-entry button {
+  border-color:transparent;
+  background:transparent;
+  padding:0;
+  min-height:32px;
+  color:var(--subtext);
+}
+.palette-entry button:enabled:hover { color:var(--accent); background:var(--wash); }
+.palette-actions { padding-top:10px; border-top:1px solid var(--line); }
+.palette-actions small { margin-right:auto; }
+.hub-center .palette-actions .hc-main { color:var(--on-accent); }
+.hub-center .palette-actions .hc-main:enabled:hover { background:var(--accent); filter:brightness(1.08); }
+@container (max-width: 470px) {
+  .palette-grid { grid-template-columns:minmax(0,1fr); }
+
+  .palette-entry { grid-template-columns:minmax(0,1fr) 86px 34px; }
+}
+@container (max-width: 335px) {
+  .palette-dots { display:grid; grid-template-columns:repeat(3,16px); gap:3px; padding:0; }
+  .palette-dots i { width:16px; height:16px; }
+  .palette-actions small { width:100%; }
+  .palette-actions button { flex:1; }
+  .palette .palette-groups button { font-size:11px; padding-inline:4px; }
+  .palette-ratings { gap:6px; font-size:11px; }
+}

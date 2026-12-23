@@ -6,6 +6,8 @@ This is a pre-publish check of current files, not a scan of commit history.
 """
 from contextlib import contextmanager
 import argparse
+import gzip
+import hashlib
 import io
 from pathlib import Path
 import re
@@ -38,7 +40,7 @@ EXCLUDED_SAMPLES = (
     'database.sql', 'backend/server.sql', 'frontend/debug.har',
     'frontend/test-results/trace.zip', 'frontend/playwright-report/index.html',
     'frontend/playwright/.auth/admin.json', 'frontend/storage-state-admin.json',
-    'frontend/src/temporary.vue.orig', 'backend/app/temporary.py.rej',
+    'frontend/src/temporary.tsx.orig', 'backend/app/temporary.py.rej',
     'tmp/debug.txt', '.tmp/scratch.json', '.coverage.worker-1',
     'garage_meta/meta.db', 'garage_data/block.bin', 'storage/icons/image.png',
     'exports/bookmarks.json', 'logs/auth/auth.log.1', 'debug.log.gz',
@@ -55,38 +57,48 @@ PUBLISHABLE_SAMPLES = (
     '.env.example', 'production.env.example', 'backend/.env.test.example',
     'backend/app/db/migrations/schema.sql',
     'backend/app/services/media/media_policy.py',
-    'frontend/src/components/backgrounds/BackgroundPicker.vue',
+    'frontend/src/features/backgrounds/BackgroundPicker.jsx',
     'backend/app/services/backups.py', 'backend/app/api/backups.py',
-    'deploy/garage/garage.toml', 'docs/api.md',
+    'deploy/garage/garage.toml', 'docs/development/api.md',
 )
 REQUIRED_FILES = (
+    'docs/README.md', 'deploy/README.md', 'scripts/README.md',
+    'deploy/compose/compose.ai.yml', 'deploy/compose/compose.recovery.yml',
+    'scripts/browser_platform_checks.mjs', 'backend/app/modules/hub/workspace/extension/manifest.json',
+    'docs/operations/enterprise.md', 'SECURITY.md', 'NOTICE.md', 'SUPPORT.md',
+    'deploy/compose/compose.replicas.yml', 'scripts/rehearse_release.py', 'scripts/rehearse_site.py',
+    'backend/patches/pillow-13.0.0-imagemath.patch', 'backend/pillow-build.txt', 'backend/install-dependencies.sh',
+    'docs/release/release-review.md', 'frontend/third-party.mjs', 'frontend/public/licenses/third-party.txt',
+    'frontend/public/licenses/nunito-OFL.txt', 'frontend/public/licenses/raleway-OFL.txt',
+    'frontend/public/licenses/roboto-OFL.txt',
     '.env.example', '.gitignore', '.dockerignore', '.editorconfig', '.gitattributes', 'docker-compose.yml',
     'frontend/package.json', 'frontend/package-lock.json', 'frontend/.dockerignore',
     'frontend/nginx.conf', 'frontend/nginx-main.conf', 'frontend/security-headers.conf',
     'frontend/CATPPUCCIN-STARTPAGE-LICENSE', 'backend/requirements.txt',
     'backend/.dockerignore', 'deploy/nginx/trusted-proxies/proxy.conf.example',
     'deploy/fail2ban/catppuccindock.local.example',
-    'README.md', 'docs/architecture.md', 'docs/usage.md', 'docs/authentication.md',
-    'docs/integrations.md', 'docs/development.md', 'docs/api.md', 'docs/storage.md',
-    'docs/publishing.md', 'deploy/garage/garage.toml', 'scripts/setup_storage.py',
+    'README.md', 'docs/development/architecture.md', 'docs/guides/usage.md', 'docs/guides/authentication.md',
+    'docs/guides/integrations.md', 'docs/development/setup.md', 'docs/development/api.md', 'docs/operations/storage.md',
+    'docs/release/publishing.md', 'deploy/garage/garage.toml', 'scripts/setup_storage.py',
     '.github/workflows/containers.yml', '.github/workflows/checks.yml',
     '.github/workflows/publish-images.yml', '.github/workflows/release.yml', 'scripts/prepare_buildkit.sh',
-    '.github/workflows/quality.yml', 'ruff.toml', 'requirements-lint.txt',
-    '.github/workflows/security.yml', '.github/codeql/config.yml', 'requirements-security.txt',
-    'backend/requirements.in', 'scripts/check_sarif.py',
-    '.github/workflows/browser-tests.yml', 'compose.e2e.yml', 'scripts/run_e2e.py',
+    '.github/workflows/quality.yml', 'ruff.toml', 'scripts/requirements/requirements-lint.txt',
+    '.github/workflows/security.yml', '.github/codeql/config.yml', 'scripts/requirements/requirements-security.txt',
+    'backend/requirements.in', 'scripts/check_sarif.py', 'scripts/audit_backend.py',
+    'frontend/src/assets/saxes/LICENSE', 'scripts/prepare_browser_fonts.sh',
+    '.github/workflows/browser-tests.yml', 'deploy/compose/compose.e2e.yml', 'scripts/run_e2e.py',
     'frontend/playwright.config.js', 'frontend/e2e/portal.spec.js',
     'frontend/eslint.config.js',
     '.github/dependabot.yml',
-    'compose.build.yml', 'docs/containers.md', 'scripts/init-env.sh',
-    'docs/secrets.md',
+    'compose.build.yml', 'docs/operations/containers.md', 'scripts/init-env.sh',
+    'docs/operations/secrets.md',
     '.github/release-notes.md', 'scripts/prepare_release.py',
     '.github/workflows/release-verification.yml', '.github/trivy-release-ignore.yaml',
     'scripts/check_release_tag.py',
-    'scripts/release_images.py', 'scripts/smoke_release.py', 'compose.release-smoke.yml',
-    'docs/github-actions.md',
+    'scripts/release_images.py', 'scripts/smoke_release.py', 'deploy/compose/compose.release-smoke.yml',
+    'docs/release/github-actions.md',
     'backend/app/services/media/__init__.py',
-    'frontend/src/components/backgrounds/BackgroundPicker.vue',
+    'frontend/src/features/backgrounds/BackgroundPicker.jsx',
 )
 
 
@@ -147,7 +159,8 @@ def write_archive(target, contents):
     with target.open('xb') as output:
         target.chmod(0o600)
         try:
-            with tarfile.open(fileobj=output, mode='w:gz') as archive:
+            with gzip.GzipFile(filename='', fileobj=output, mode='wb', mtime=0) as compressed, \
+                    tarfile.open(fileobj=compressed, mode='w') as archive:
                 for name, content, mode in contents:
                     entry = tarfile.TarInfo('CatppuccinDock/'+name)
                     entry.mode = mode
@@ -164,6 +177,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     failures = []
     contents = []
+    checked = 0
     with repository() as (git_dir, initialized):
         if args.archive:
             args.archive = args.archive.expanduser().resolve()
@@ -202,6 +216,7 @@ def main(argv=None):
             if path.suffix.lower() == '.sql' and not name.startswith('backend/app/db/'):
                 failures.append((name, 'SQL file outside database source directory'))
             content = path.read_bytes()
+            checked += 1
             if args.archive:
                 contents.append((name, content, 0o755 if path.stat().st_mode & 0o111 else 0o644))
             for label, pattern in MARKERS.items():
@@ -216,8 +231,10 @@ def main(argv=None):
         return 1
     if args.archive:
         write_archive(args.archive, contents)
+        with args.archive.open("rb") as source:
+            print("SHA256", hashlib.file_digest(source, "sha256").hexdigest())
         print(f'Checked source archive: {args.archive} ({len(contents)} files)')
-    print(f'PASS: {len(candidates)} Git candidate files checked; {len(EXCLUDED_SAMPLES)} excluded-path checks passed.')
+    print(f'PASS: {checked} Git candidate files checked; {len(EXCLUDED_SAMPLES)} excluded-path checks passed.')
     print(f'PASS: {len(PUBLISHABLE_SAMPLES)} source/template rules, required docs, lockfile and bundled license are publishable.')
     print('No common credential markers or local .env secret values found in candidates.')
     if not initialized:

@@ -61,11 +61,11 @@ def prepare(raw):
 def inspect(raw):
     if len(raw) > MAX_BYTES or len(raw) < 24 or raw[:8] != b'\x89PNG\r\n\x1a\n' or raw[12:16] != b'IHDR' or raw[16:24] != b'\x00\x00\x00\x80\x00\x00\x00\x80':
         raise ValueError('Icon too large')
-    with Image.open(BytesIO(raw)) as image:
+    with Image.open(BytesIO(raw), formats=('PNG',)) as image:
         if image.format != 'PNG' or image.size != (128, 128) or getattr(image, 'n_frames', 1) != 1:
             raise ValueError('Not a normalized icon')
         image.verify()
-    with Image.open(BytesIO(raw)) as image:
+    with Image.open(BytesIO(raw), formats=('PNG',)) as image:
         image.load()
 
 

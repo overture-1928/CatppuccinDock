@@ -43,13 +43,13 @@ async def fetch_weather(location, scale):
                 locations.popitem(last=False)
         data = await read_json(client, 'https://api.open-meteo.com/v1/forecast',
                                {'latitude': place['latitude'], 'longitude': place['longitude'],
-                                'current': 'temperature_2m', 'temperature_unit': 'fahrenheit' if scale == 'F' else 'celsius',
+                                'current': 'temperature_2m,weather_code', 'temperature_unit': 'fahrenheit' if scale == 'F' else 'celsius',
                                 'timezone': 'auto', 'forecast_days': 1})
         current = data['current']
         temperature = current['temperature_2m']
         if isinstance(temperature, bool) or not isinstance(temperature, (int, float)) or not math.isfinite(temperature):
             raise ValueError('Invalid temperature')
-        return {'available': True, 'temperature': temperature, 'observed_at': current.get('time'),
+        return {'available': True, 'temperature': temperature, 'observed_at': current.get('time'), 'weather_code':current.get('weather_code'),
                 'resolved_location': ', '.join(str(value) for value in (place.get('name'), place.get('country')) if value)}
 
 

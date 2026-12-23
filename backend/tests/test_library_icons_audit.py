@@ -28,7 +28,7 @@ class LibraryTests(unittest.TestCase):
         return self.publish()
 
     def publish(self):
-        with patch('app.api.proxy.fetch_hosts',return_value=[{'domain_names':['public.example.test','private.example.test'],'certificate_id':1}]):
+        with patch('app.modules.proxy.router.fetch_hosts',return_value=[{'domain_names':['public.example.test','private.example.test'],'certificate_id':1}]):
             preview=self.client.post('/api/admin/proxy-sources/'+self.source['id']+'/preview',json={},headers=HEADERS).json()
         result=self.client.post('/api/admin/proxy-sources/'+self.source['id']+'/import',json={'preview_id':preview['preview_id'],'entry_ids':['0'],'destination':'library'},headers=HEADERS)
         self.assertEqual(result.status_code,200,result.text)

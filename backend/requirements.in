@@ -6,9 +6,11 @@ psycopg[binary]==3.3.6
 Authlib==1.9.1
 pyotp==2.10.0
 cryptography==50.0.2
+fido2==2.3.0
 httpx==0.28.1
 itsdangerous==2.2.0
 qrcode==8.2
 Pillow==13.0.0
+pypdf==7.4.0
 boto3==1.43.118
 CairoSVG==2.9.1

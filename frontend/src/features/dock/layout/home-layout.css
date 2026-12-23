@@ -1,0 +1,696 @@
+.home-layout {
+  width: 100%;
+  position: relative;
+  flex: none;
+  min-width: 0;
+}
+.home-layout[data-custom="true"] {
+  margin-bottom: 14px;
+}
+.startpage-main:has(> .home-layout[data-custom="true"]) {
+  scrollbar-width: thin;
+}
+.startpage-main:has(> .home-layout[data-custom="true"]) > .startpage-heading {
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  min-height: 0;
+  flex: none;
+}
+.startpage-main:has(> .home-layout[data-expanded="true"]) {
+  padding: 10px;
+  overflow: hidden;
+}
+.startpage-main:has(> .home-layout[data-expanded="true"]) > :not(.home-layout, .dashboard-slot) {
+  display: none;
+}
+.home-layout[data-expanded="true"] {
+  height: 100%;
+  margin: 0;
+}
+.home-layout .react-grid-item.react-grid-placeholder {
+  background: var(--accent);
+}
+.home-layout .home-tile {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  background: color-mix(in srgb, var(--surface-raised) 45%, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+.home-layout[data-editing="true"] .home-tile {
+  outline: 1px dashed var(--muted);
+  outline-offset: -1px;
+}
+.home-layout .home-tile > .react-resizable-handle {
+  width: 24px;
+  height: 24px;
+  touch-action: none;
+}
+.home-layout .home-tile > .react-resizable-handle::after {
+  border-color: var(--accent);
+  width: 9px;
+  height: 9px;
+  bottom: 6px;
+  right: 6px;
+}
+.home-tile > header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tile);
+  padding: 2px 7px 2px 12px;
+  min-height: 32px;
+  border-bottom: 1px solid var(--border);
+}
+:root[data-theme="latte"] .home-tile > header strong {
+  color: color-mix(in srgb, var(--tile) 52%, #1a1930);
+}
+.home-tile > header strong {
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: auto;
+}
+.home-tile > header button,
+.home-tile .tile-content > footer button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  gap: 4px;
+  border: none;
+  border-radius: 5px;
+  background: none;
+  color: var(--subtext);
+  cursor: pointer;
+}
+.home-tile > header button:hover,
+.home-tile .tile-content > footer button:hover {
+  background: var(--option-hover);
+  color: var(--tile);
+}
+.home-tile > header button.tile-handle {
+  cursor: grab;
+  touch-action: none;
+  color: var(--tile);
+  background: var(--option-hover);
+}
+.home-layout[data-editing="true"] .tile-content {
+  opacity: 0.65;
+}
+.home-tile .tile-content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.startpage-panel .home-tile .tile-content {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 7px 12px;
+  user-select: text;
+  font-size: 13px;
+}
+.tile-content .ws-meta[data-persistent="false"],
+.tile-content .ws-meta button.ws-file,
+.tile-content .ws-meta small:only-child {
+  display: none;
+}
+.tile-content .ws {
+  font-size: 13px;
+}
+.tile-content > footer {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--subtext);
+}
+.home-layout[data-expanded="true"] {
+  overflow: hidden;
+}
+.home-layout[data-expanded="true"] .react-grid-layout {
+  height: 100% !important;
+}
+.home-layout .home-tile[data-full="true"] {
+  inset: 0;
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 4;
+}
+.home-layout[data-expanded="true"] .home-tile[inert] {
+  visibility: hidden;
+}
+.app-picker .widget-catalog button {
+  padding: 10px 13px 10px 2px;
+  gap: 8px;
+  min-height: 54px;
+}
+.app-picker .widget-catalog button:disabled {
+  opacity: 0.5;
+}
+.app-picker .widget-catalog .place-handle {
+  display: grid;
+  flex: none;
+  width: 26px;
+  align-self: stretch;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+}
+.app-picker .widget-catalog .place-handle > svg:first-child {
+  color: var(--muted);
+}
+.app-picker .widget-catalog .place-handle:hover > svg:first-child {
+  color: var(--accent);
+}
+.app-picker .widget-catalog small {
+  display: block;
+  font-size: 11px;
+  margin-top: 3px;
+  font-weight: 400;
+  color: var(--subtext);
+}
+.app-picker[data-placing="true"],
+.app-picker[data-placing="true"]::backdrop {
+  opacity: 0;
+}
+.placement-preview {
+  position: fixed;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border: 2px dashed var(--accent);
+  border-radius: 8px;
+  z-index: 40;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-layout .react-grid-item,
+  .home-layout .react-grid-layout {
+    transition: none;
+  }
+}
+.home-layout[data-editing="true"] .home-tile > .react-resizable-handle {
+  opacity: 1;
+}
+.home-placement:empty {
+  display: none;
+}
+.home-placement .statusbar-widget {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font-weight: 700;
+}
+.app-picker.widget-editor[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(870px, calc(100vw - 28px));
+  height: min(698px, calc(100svh - 40px));
+}
+.app-picker .card-heading {
+  margin-bottom: 14px;
+}
+.app-picker .card-heading small {
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+.placement-search,
+.home-placement,
+.pin-option,
+.create-widget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.placement-search .catalog-search {
+  margin: 0;
+}
+.app-picker .create-widget {
+  flex: none;
+  cursor: pointer;
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 9px;
+  color: var(--green);
+  border: 1px solid color-mix(in srgb, var(--green) 26%, transparent);
+  background: color-mix(in srgb, var(--green) 8%, transparent);
+}
+.app-picker .create-widget:hover {
+  border-color: var(--green);
+}
+.home-placement {
+  flex-wrap: wrap;
+}
+.pin-option {
+  cursor: pointer;
+  color: var(--subtext);
+  font-size: 12px;
+}
+.pin-option input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.home-layout[data-editing="true"] .home-tile > header {
+  padding-inline: 4px;
+  gap: 3px;
+}
+.home-tile > header button[aria-pressed="true"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.placement-browser {
+  display: grid;
+  grid-template-columns: 158px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  gap: 18px;
+}
+.placement-browser > select {
+  display: none;
+}
+.placement-browser nav,
+.placement-sections {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 2px 6px 2px 2px;
+}
+.placement-browser nav {
+  border-right: 1px solid var(--border);
+  padding-right: 12px;
+}
+.placement-browser nav button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  border: none;
+  background: none;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--subtext);
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.placement-browser nav button span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.placement-browser nav button:hover,
+.picker-options button:hover {
+  background: var(--option-hover);
+}
+.placement-browser nav button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.placement-sections section + section {
+  margin-top: 22px;
+}
+.placement-sections h3 {
+  font-size: 14px;
+  margin: 2px 0 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.placement-sections h3 small {
+  font-size: 11px;
+  color: var(--subtext);
+  font-weight: 400;
+}
+.placement-sections p {
+  text-align: center;
+  font-size: 13px;
+  color: var(--subtext);
+}
+.app-picker .widget-catalog {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.app-picker .widget-catalog small {
+  margin-bottom: 0;
+}
+.picker-options,
+.picker-options > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.picker-options {
+  margin: 12px 0;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--subtext);
+}
+.picker-options button {
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  background: none;
+  color: var(--subtext);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 5px 10px;
+}
+.picker-options button[aria-pressed="true"] {
+  background: var(--option-hover);
+  color: var(--accent);
+  border-color: var(--border);
+}
+@media (max-width: 786px) {
+  .placement-browser {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 12px;
+    padding-top: 12px;
+  }
+  .placement-browser nav {
+    display: none;
+  }
+  .placement-browser > select {
+    display: block;
+    padding: 6px 10px;
+    min-height: 34px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 570px) {
+  .app-picker .widget-catalog {
+    grid-template-columns: 1fr;
+  }
+  .placement-search {
+    flex-wrap: wrap;
+  }
+  .placement-search .create-widget {
+    min-height: 32px;
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .picker-options {
+    margin: 8px 0;
+  }
+  .picker-options button {
+    padding: 5px 6px;
+  }
+  .app-picker .card-heading small {
+    display: none;
+  }
+  .app-picker .card-heading {
+    margin-bottom: 10px;
+  }
+  .home-layout[data-editing="true"] .home-tile > header > svg {
+    display: none;
+  }
+  .home-layout[data-editing="true"] .home-tile > header button {
+    padding-inline: 4px;
+  }
+}
+@media (max-height: 440px) {
+  .app-picker .card-heading small {
+    display: none;
+  }
+  .app-picker .placement-browser {
+    flex: none;
+    height: 240px;
+  }
+}
+.startpage[data-motion="off"] .home-layout :is(.react-grid-layout, .react-grid-item) {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .startpage:not([data-motion="on"]) .home-layout :is(.react-grid-layout, .react-grid-item) {
+    transition: none;
+  }
+}
+.home-layout[data-folded="true"] {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.home-heading-actions .widget-fold {
+  order: -1;
+}
+.home-heading-actions .widget-fold[aria-expanded="false"] {
+  color: var(--tab-flavour);
+}
+.home-tile .pin-origin {
+  display: block;
+  font-size: 11px;
+  color: var(--subtext);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.home-tile .widget-compact {
+  height: calc(100% - 17px);
+  padding: 4px 0;
+  overflow: hidden;
+  container-type: size;
+}
+.home-tile .widget-compact .widget-reading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.home-tile .widget-compact .widget-reading strong {
+  font-size: 23px;
+}
+.home-tile .widget-compact .widget-reading .widget-secondary {
+  font-size: 13px;
+  text-align: right;
+  max-width: 50%;
+}
+.home-tile .widget-compact .widget-reading .widget-secondary:has(svg) {
+  width: 50%;
+}
+.home-tile .widget-compact .reading-trend {
+  height: 38px;
+  color: var(--tile);
+}
+.home-tile .widget-trigger {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.home-tile .widget-trigger:focus-visible {
+  outline-offset: -3px;
+}
+.home-layout .home-tile:has(.widget-trigger:is(:hover, [aria-expanded="true"])) {
+  border-color: var(--tile);
+}
+.app-picker .create-widget .design-handle {
+  display: grid;
+  align-self: stretch;
+  align-items: center;
+  padding-inline: 8px 4px;
+  margin-inline: -12px -4px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.home-tile[data-locked="true"] > header button[aria-pressed="true"] { color:var(--accent) }
+.home-tile > header button:disabled { opacity:.38;cursor:default }
+.widget-pages {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  height:26px;
+  margin-top:4px;
+  color:var(--subtext);
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+}
+.widget-pages button {
+  display:grid;
+  place-items:center;
+  width:28px;
+  height:24px;
+  border:none;
+  color:inherit;
+  background:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+.widget-pages button:disabled {opacity:.35;cursor:default}
+.widget-pages button:enabled:hover {background:var(--option-hover);color:var(--accent)}
+.home-tile[data-display="details"] .reading-trend {height:60px}
+.home-tile[data-display="full"] .reading-trend {height:100px}
+.home-layout[data-editing="true"] .home-tile > header { gap:3px; padding-inline:6px; }
+.home-layout[data-editing="true"] .home-tile > header button { padding:5px; }
+.home-tile .widget-compact:has([role=alert]) { overflow:auto; display:block; }
+.home-tile .widget-compact [role=alert] { font-size:11px; margin:0; color:var(--peach) }
+.tile-menu{position:fixed;z-index:3000;display:grid;gap:3px;padding:9px;background:var(--base);border:1px solid var(--control-border);border-radius:14px;width:202px;max-height:calc(100dvh - 12px);overflow:auto;box-shadow:0 15px 48px #0003;color:var(--text);font-size:13px}
+.tile-menu>*{text-align:left;padding:8px;border:0;border-radius:7px;background:transparent;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile-menu button:is(:hover,:focus-visible){background:var(--wash);color:var(--mauve)}
+.tile-menu strong{color:var(--mauve)}
+
+.home-tile .tile-content:has(.music[data-compact="false"]) {
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* The grid owns the music slot size. Measure this box independently of playback. */
+.home-tile:has(.music-slot[data-widget="true"]) > header {
+  min-height: 30px;
+  height: 30px;
+  padding-block: 0;
+}
+.startpage-panel .home-tile .tile-content:has(> .music-slot[data-widget="true"]) {
+  display: block;
+  padding: 0;
+}
+.home-tile .music-slot[data-widget="true"] {
+  display: grid;
+  height: 100%;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: center;
+  container: music-tile / size;
+}
+
+
+/* Keep bookmark rows and the footer in reach on pages with a tall music tile.
+   The page set shares this spacing so changing pages cannot shift the dock. */
+.startpage[data-bookmarks="true"]:has(.home-layout[data-custom="true"][data-music="true"][data-expanded="false"]) {
+  row-gap: 16px;
+  padding-block: 16px;
+  .startpage-main {
+    padding-block: 16px;
+  }
+  .startpage-heading {
+    padding-bottom: 0;
+    border-bottom: 0;
+    margin-bottom: 12px;
+  }
+  .startpage-heading > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+  .startpage-eyebrow {
+    flex-basis: 100%;
+  }
+  .startpage-heading h1 {
+    max-width: 100%;
+    margin: 0;
+    font-size: 23px;
+  }
+  .bookmark-shelf {
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+  }
+  .bookmark-shelf-heading {
+    margin-bottom: 0;
+  }
+}
+
+/* Keep narrow header actions reachable without increasing the card height. */
+.home-layout .home-tile[data-tight="true"] > header {
+  padding-inline: 3px;
+  gap: 1px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+.home-layout .home-tile[data-tight="true"] > header > button {
+  flex: none;
+  min-width: 26px;
+  padding-inline: 3px;
+  white-space: nowrap;
+}
+.home-layout .home-tile[data-tight="true"] > header > .wb-title {
+  flex: 1 1 36px;
+  min-width: 30px;
+  padding-inline: 0;
+}
+.home-layout .home-tile[data-tight="true"] > header > button:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width:365px) {
+  .home-layout[data-editing=false] .home-tile[data-tight=true]:not([data-tile=music]) > header {
+    gap:0; padding-inline:2px;
+  }
+  .home-layout[data-editing=false] .home-tile[data-tight=true] > header > button:not(.wb-title) {
+    min-width:24px;
+  }
+  .home-layout .home-tile[data-tight=true] > header .wb-title strong { font-size:11px; }
+}
+
+/* Auto-collapsed app cards have two rows, including their header. */
+.home-tile[data-empty-app="true"] .tile-content:has(.widget-reading):not(:has([role="alert"])) {
+  padding: 5px 38px 5px 9px;
+}
+.home-tile[data-empty-app="true"] .widget-body { padding: 0; }
+.home-tile[data-empty-app="true"] .widget-reading {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  min-height: 0;
+}
+.home-tile[data-empty-app="true"] .widget-reading strong {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--subtext);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: normal;
+}
+.home-tile[data-empty-app="true"] .widget-reading > span,
+.home-tile[data-empty-app="true"] .tile-content > footer > span { display: none; }
+.home-tile[data-empty-app="true"] .widget-reading a {
+  display: block;
+  line-height: 22px;
+  min-height: 22px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-tile[data-empty-app="true"] .widget-reading a:hover { text-decoration: underline; }
+.home-tile[data-empty-app="true"] .tile-content > footer {
+  position: absolute;
+  right: 5px;
+  bottom: 8px;
+  margin: 0;
+}
+.home-tile[data-empty-app="true"] .tile-content > footer button {
+  width: 28px;
+  height: 30px;
+  padding: 0;
+  font-size: 0;
+  gap: 0;
+}

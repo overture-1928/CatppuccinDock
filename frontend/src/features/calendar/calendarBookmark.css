@@ -1,0 +1,17 @@
+.ag-bookmark { display:grid; gap:6px; min-width:0; grid-column:1/-1; font-size:12px; }
+.ag-bookmark>div:first-child { display:flex; gap:6px; align-items:center; min-width:0; }
+.ag-bookmark>div:first-child small { flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.ag-bookmark>small { color:var(--subtext); }
+.ag-bookmark>small[role=alert] { color:var(--peach); }
+:is(.ws-modal,.cp-sheet) .ag-bookmark button {
+  display:flex; align-items:center; gap:6px; font-size:12px; min-height:30px;
+  flex:none; margin:0; padding:4px 8px; border-radius:7px; cursor:pointer;
+}
+.ag-bookmark button svg { color:var(--mauve); flex:none; }
+.ag-bookmark input { min-width:0; width:100%; }
+.ag-bookmark .ag-links { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; max-height:min(195px,30svh); overflow:auto; overscroll-behavior:contain; }
+.ag-bookmark .ag-links button { text-align:left; justify-content:start; min-width:0; }
+.ag-bookmark .ag-links button span { min-width:0; }
+.ag-links :is(b,small) { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ag-links small { color:var(--subtext); }
+.ag-links button:focus-visible { outline-offset:-2px; }

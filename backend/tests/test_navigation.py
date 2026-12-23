@@ -4,7 +4,7 @@ from sqlalchemy import select
 import test_auth as legacy
 from test_auth import HEADERS
 from app.main import app
-from app.db.models import Setting, User
+from app.db.models import ServiceIntegration, Setting, User
 from app.db.session import SessionLocal
 
 class NavigationTests(unittest.TestCase):
@@ -18,6 +18,29 @@ class NavigationTests(unittest.TestCase):
         client=TestClient(app)
         client.post('/api/auth/login',json={'username':'nav-member','password':'a-member-password'},headers=HEADERS)
         return client,response.json()['id']
+
+    def test_directory_returns_only_visible_connection_names_and_states(self):
+        self.setup_owner()
+        member, uid = self.member()
+        with SessionLocal.begin() as db:
+            for key, provider, enabled, error, checked in (
+                ('one', 'prometheus', True, '', 1234),
+                ('two', 'prometheus', False, 'sensitive details', 1234),
+                ('three', 'proxmox', True, 'private URL', None),
+                ('four', 'prometheus', True, '', None),
+                ('hidden', 'unknown', True, '', 1234),
+            ):
+                db.add(ServiceIntegration(id=key, provider=provider, user_id=uid, revision='v1',
+                    config={'name': key, 'enabled': enabled, 'base_url': 'https://private.test/'},
+                    token_encrypted='private', result={'private': True}, error=error, checked_at=checked))
+        path = '/api/navigation/connections'
+        self.assertEqual(self.client.get(path).json(), [])
+        rows = member.get(path).json()
+        self.assertEqual({row['id']: row['state'] for row in rows},
+                         {'one': 'ok', 'two': 'disabled', 'three': 'error', 'four': 'pending'})
+        for row in rows:
+            self.assertEqual(set(row), {'name', 'provider', 'id', 'state'})
+            self.assertEqual(row['name'], row['id'])
 
     def test_order_is_account_scoped_persistent_and_can_be_reset(self):
         self.setup_owner();member,_=self.member()

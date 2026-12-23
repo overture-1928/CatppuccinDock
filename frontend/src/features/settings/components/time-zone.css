@@ -1,0 +1,40 @@
+.zone-field { display:grid; min-width:0; gap:8px; }
+.zone-control {
+  display:flex; align-items:center; gap:2px; padding:0 5px 0 0; min-width:0;
+  border-radius:var(--control-radius); background:var(--control-bg); border:1px solid var(--control-border);
+}
+.zone-control:focus-within { border-color:var(--accent); }
+.settings-form .zone-control input {
+  flex:1; font-weight:500; min-width:0; min-height:40px; border:none; outline:0; background:none; padding-right:2px;
+}
+.zone-control > button, .zone-clock button {
+  display:inline-flex; flex:none; align-items:center; justify-content:center;
+  border:none; color:var(--subtext); background:none; border-radius:7px; cursor:pointer;
+}
+.zone-control > button { width:32px; height:32px; }
+.zone-control > button[aria-expanded=true] svg {transform:rotate(180deg);}
+.zone-control > button:is(:hover,[aria-expanded=true]), .zone-clock button:hover {
+  color:var(--accent); background:var(--option-hover);
+}
+.zone-clock { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px; color:var(--subtext); }
+.zone-clock > span { overflow-wrap:anywhere; }
+.zone-clock[data-valid=false] > :not(button) { color:var(--peach); }
+.zone-clock button { gap:5px; min-height:28px; margin-left:auto; padding:0 7px; color:var(--accent); }
+.zone-suggestions {
+  position:fixed; inset:auto; margin:0; width:min(var(--picker-width, 400px), 100vw - 20px); padding:5px;
+  --picker-limit: min(272px, 45dvh);
+  background:var(--surface); color:var(--text); box-shadow:var(--menu-shadow);
+  border-radius:12px; border:1px solid var(--control-border); overscroll-behavior:contain; overflow:auto;
+  z-index:1100;
+}
+.zone-suggestions::backdrop { background:transparent; }
+.zone-suggestions p { padding:8px; font-size:13px; margin:0; }
+.zone-option {
+  width:100%; display:flex; align-items:center; gap:8px; padding:9px 10px;
+  background:none; color:var(--text); text-align:left; font-size:13px; min-height:38px;
+  border:0; border-radius:8px; cursor:pointer;
+}
+.zone-option > span { flex:1; overflow-wrap:anywhere; }
+.zone-option small { display:flex; gap:4px; align-items:center; }
+.zone-option:is(:hover,[data-active=true]) { background:var(--option-hover); color:var(--accent); }
+.zone-option[aria-selected=true] svg { color:var(--accent); }

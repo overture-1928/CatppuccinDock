@@ -6,8 +6,8 @@ REQUIRED_ITEMS = {'settings', 'logout'}
 
 class FooterLayout(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    order: list[str] = Field(max_length=40)
-    hidden: list[str] = Field(default_factory=list, max_length=40)
+    order: list[str] = Field(max_length=48)
+    hidden: list[str] = Field(default_factory=list, max_length=48)
 
     @model_validator(mode='after')
     def validate_items(self):

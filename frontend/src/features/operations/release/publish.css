@@ -1,0 +1,43 @@
+.shared-page.hz-public section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 14px;
+}
+.hz-public article {
+  display: grid;
+  gap: 16px;
+}
+.hz-public b,
+.hz-wall strong {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+}
+.hz-public progress {
+  width: 100%;
+  accent-color: var(--green);
+}
+.hz-public p,
+.hz-wall p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+main.shared-page.hz-wall {
+  display: flex;
+  min-height: 94svh;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.4rem;
+}
+.hz-wall p {
+  font-size: clamp(1rem, 3vw, 2.2rem);
+}
+.hz-wall footer {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hz-wall button {
+  padding: 0.7em 1em;
+  background: var(--surface0);
+  border-radius: 9px;
+  color: var(--text);
+}

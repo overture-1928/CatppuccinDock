@@ -1,0 +1,86 @@
+.footer-options { container-type:inline-size; }
+.footer-options .footer-preferences, .footer-preferences .ds-format, .footer-history, .footer-overrides,
+.dock-footer-controls fieldset > div, .dock-footer-controls label, .dock-footer-controls legend {
+  display:flex; align-items:center; gap:6px; min-width:0;
+}
+.footer-options .footer-preferences { flex:1 0 100%; flex-wrap:wrap; gap:6px 10px; }
+.footer-options .footer-preferences .statusbar-widget {
+  gap:6px; font-size:12px; min-height:32px; border-radius:8px; color:var(--subtext);
+}
+.footer-preferences .statusbar-widget:is(:hover,[aria-expanded=true],[aria-pressed=true]) {
+  background:var(--option-hover); color:var(--accent);
+}
+.footer-options .footer-preferences .ds-format, .footer-add > span { font-size:12px; color:var(--subtext); }
+.footer-preferences .ds-format select, .dock-footer-controls select {
+  color:var(--text); border:1px solid var(--control-border); border-radius:8px; font:inherit;
+  padding:4px 8px; min-height:32px; background:var(--control-bg); max-width:100%;
+}
+.footer-overrides .theme-select { width:148px; max-width:100%; min-width:0; }
+.footer-overrides .theme-select .theme-select-trigger { height:32px; min-height:32px; padding:4px 9px; font-size:12px; }
+.footer-history { margin-left:auto; gap:2px; }
+.footer-history span { color:var(--subtext); font-size:11px; margin-right:5px; }
+.footer-history .statusbar-widget:disabled { opacity:.4; }
+.footer-options .home-edit-toolbar { flex-basis:100%; min-width:0; }
+.footer-options .footer-add { padding:4px 0; gap:6px; }
+.footer-add > span { margin-right:4px; }
+.footer-options .footer-add button { min-height:30px; border-radius:8px; font-size:12px; }
+.footer-editing .footer-item { border-radius:8px; }
+.footer-editing .footer-item .footer-grip { min-height:30px; padding-inline:4px; }
+.footer-editing .footer-item .footer-remove { width:26px; height:28px; }
+.dock-footer-controls {
+  position:relative; order:10; flex:1 0 100%; min-width:0; display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:14px 36px 14px 14px;
+  border:1px solid var(--border); border-radius:12px; font-size:12px; color:var(--text);
+  background:color-mix(in srgb,var(--surface) 68%, transparent);
+}
+.dock-footer-controls > button { position:absolute; top:5px; right:5px; }
+.dock-footer-controls fieldset { min-width:0; padding:0; border:0; margin:0; }
+.dock-footer-controls fieldset + fieldset { padding-left:18px; border-left:1px solid var(--border); }
+.dock-footer-controls legend { font-weight:700; color:var(--accent); padding:0; margin-bottom:6px; }
+.dock-footer-controls fieldset > div { flex-wrap:wrap; gap:4px 16px; }
+.dock-footer-controls label { cursor:pointer; min-height:32px; }
+.dock-footer-controls input[type=checkbox] { width:16px; height:16px; flex:none; }
+.dock-footer-controls small { display:block; font-size:11px; color:var(--subtext); line-height:1.5; }
+.startpage-statusbar .footer-item[data-format="아이콘"] :is(.metric-widget > span,.metric-widget strong,.metric-sparkline,[aria-label="작업 전환기"] span) { display:none; }
+.startpage-statusbar .footer-item[data-format="아이콘"] .metric-widget { justify-content:center; min-width:30px; }
+.startpage-statusbar .footer-item[data-format="상세"] .metric-widget > span { max-width:160px; }
+.footer-item .metric-widget { min-width:0; }
+.footer-item .metric-widget strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@container(max-width:820px) {
+  .dock-footer-controls { grid-template-columns:minmax(0,1fr); gap:10px; padding:12px; }
+  .dock-footer-controls fieldset + fieldset { padding-left:0; border:0; }
+  .footer-options .footer-preferences { column-gap:4px; }
+  .footer-preferences .footer-history { order:-1; }
+  .footer-preferences .footer-peek { order:-2; }
+}
+@container(max-width:480px) {
+  .footer-options .footer-preferences { justify-content:space-between; }
+  .footer-preferences .footer-overrides { width:100%; }
+  .footer-overrides .theme-select { flex:1; width:auto; }
+  .footer-options .footer-add > span { width:100%; }
+  .footer-history span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .footer-options .footer-preferences .statusbar-widget { padding-inline:6px; }
+  .dock-footer-controls label { min-height:36px; }
+}
+.widget-panel .metric-stats {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:8px 0;
+  padding:10px 0; border-block:1px solid var(--border); text-align:center; font-variant-numeric:tabular-nums;
+}
+.metric-stats dt { font-size:11px; color:var(--subtext); }
+.metric-stats dd { margin:0; font-weight:700; overflow-wrap:anywhere; }
+.widget-panel-heading:has(+ .weather-temperature) strong,
+.widget-panel .weather-temperature { overflow-wrap:anywhere; min-width:0; }
+.widget-panel-heading small { flex-shrink:0; }
+
+
+:root[data-theme=latte] .startpage-statusbar {
+  .footer-preferences .statusbar-widget:is(:hover,[aria-expanded=true],[aria-pressed=true]),
+  .home-placement .statusbar-widget,
+  .footer-metrics .widget-panel button:is(:hover,[aria-expanded=true],[aria-pressed=true]) {
+    color:color-mix(in srgb,var(--accent) 68%,var(--text));
+  }
+  .footer-timer button:enabled:hover, .footer-timer[data-finished=true] .timer-face,
+  .footer-options .dock-undo {
+    color:color-mix(in srgb,var(--tab-flavour) 54%,#1a1930);
+  }
+}

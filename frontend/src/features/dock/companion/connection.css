@@ -1,0 +1,56 @@
+.cc-status{display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--overlay1)}
+.cc-status[data-state=ok]{background:var(--green)}
+.cc-status[data-state=error]{background:var(--red)}
+.cx-rail-card[data-compact-empty=true]:has([data-empty=true]) .cx-row-main small{display:none}
+.cx-rail-card[data-compact-empty=true]:has([data-empty=true]){min-height:0;height:auto}
+.cc-tabs,.cc-icons{display:inline-flex;align-items:center;gap:4px;color:var(--subtext0);margin-inline-start:6px}
+.cc-tabs{display:flex;overflow:auto;max-width:100%;scrollbar-width:thin}
+.cc-tabs button{white-space:nowrap;font-size:11px;padding:4px 7px;border-radius:6px}
+.cc-tabs button[aria-pressed=true]{color:var(--mauve);background:var(--surface0)}
+.cc-location{position:sticky;top:0;background:var(--base);z-index:2}
+.cc-replay{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.cc-replay section{min-width:0;max-height:220px;overflow:auto;overflow-wrap:anywhere}
+.cc-events{display:grid;gap:4px;max-height:112px;overflow:auto}
+.ds-metrics[data-combined=true]{border:1px solid var(--surface1);padding:5px;border-radius:12px;gap:1px;background:color-mix(in srgb,var(--surface0) 30%,transparent)}
+.ds-metrics[data-combined=true] .ds-metric:not([data-alert=true]){background:none;box-shadow:none;border-color:transparent}
+.ds-metrics[data-combined=true] .ds-metric+.ds-metric{border-inline-start-color:var(--surface1);border-radius:0}
+.home-tile:not(:hover):not(:focus-within):not([data-picked=true])>header>button:not(.tile-handle){opacity:.72}
+.home-tile>header{font-size:12px}
+.cc-placement{display:grid;gap:12px;min-width:0}
+@media(min-width:1000px){
+ dialog.cp-sheet:has(>.cc-placement){width:min(960px,94vw);display:grid;grid-template-columns:minmax(260px,2fr) minmax(0,3fr);align-content:start;align-items:start;column-gap:20px}
+ dialog.cp-sheet:has(>.cc-placement)>:not(.cc-placement){grid-column:2}
+ dialog.cp-sheet:has(>.cc-placement)>.card-heading{grid-column:1/-1}
+ dialog.cp-sheet>.cc-placement{grid-column:1;grid-row:2/span 14;position:sticky;top:10px;overflow:auto;max-height:calc(80vh - 50px);scrollbar-width:thin}
+ .cc-placement>.cp-row{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:no-preference){
+ .home-tile.react-grid-item:not(.react-draggable-dragging):not(.resizing){transition:transform .2s ease,width .2s ease,height .2s ease,opacity .2s ease}
+ .home-tile.react-grid-item,.cc-replay,.cc-location,.cc-tabs,.cx-rail-card{animation:cc-enter .18s ease-out}
+ @keyframes cc-enter{from{opacity:.3;translate:0 3px}}
+}
+
+.cc-release{display:flex;align-items:center;gap:16px;padding:14px;background:color-mix(in srgb,var(--mauve) 8%,transparent);border-radius:12px}
+.cc-release .dx-art{width:84px;height:84px;flex:none}
+.cc-release strong,.cc-release small,.cc-library summary{display:block}
+.cc-library summary{list-style:none;padding:7px;color:var(--subtext0);font-size:12px;cursor:pointer}
+.cc-library>div:first-child{display:flex;align-items:start;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.cc-library details[open]{flex:1 1 100%}
+.cc-library details[open] summary{color:var(--mauve)}
+.cc-lists{order:-1;min-width:0;display:grid;gap:9px}
+.cc-lists .ds-line{justify-content:space-between}
+.music .playlist-stack{grid-template-columns:minmax(0,1fr)}
+.music .album-rail[data-view=list]{flex-direction:column;max-height:204px;overflow:auto}
+.music .album-rail[data-view=list] button{max-width:100%;width:100%;padding:5px 9px}
+.music .album-rail[data-view=list] .dx-art{width:32px;height:32px}
+.music .music-row[data-current=true]{background:color-mix(in srgb,var(--album,var(--mauve)) 13%,transparent)}
+.music-scroll .music-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,475px),1fr))}
+.music-scroll .music-list.at-window,.bulk-bookmark-list.at-window{display:block;overflow:auto;max-height:min(460px,52vh);overflow-anchor:none;scroll-padding-block:56px}
+.music-list .at-entry>.music-row,.bulk-bookmark-list .at-entry>.import-entry{height:54px;min-height:0}
+.bulk-bookmark-list:not(.at-window) .import-entry{content-visibility:auto;contain-intrinsic-size:auto 56px}
+@media(max-width:720px){
+ .cc-replay{display:flex;flex-direction:column}
+ .cc-library>div:first-child{align-items:center}
+ .music .playlist-stack>.music-queue-tools{flex-wrap:wrap}
+ .cc-lists .dx-art{width:38px;height:38px}
+}

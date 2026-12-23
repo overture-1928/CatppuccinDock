@@ -2,9 +2,16 @@ import time
 import uuid
 
 from sqlalchemy import Boolean, CheckConstraint, Float, ForeignKey, Integer, JSON, LargeBinary, String, Text, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.ext.mutable import MutableDict, MutableList
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.session import Base
+
+
+# Reassign the root after nested edits. Mutable containers track top-level edits.
+Document = MutableDict.as_mutable(JSON().with_variant(JSONB(), 'postgresql'))
+Collection = MutableList.as_mutable(JSON().with_variant(JSONB(), 'postgresql'))
 
 
 class Owner(Base):
@@ -96,7 +103,7 @@ class OAuthState(Base):
 class Setting(Base):
     __tablename__ = "dock_settings"
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
-    value: Mapped[dict] = mapped_column(JSON)
+    value: Mapped[dict] = mapped_column(Document)
 
 
 class Migration(Base):
@@ -124,7 +131,7 @@ class BackgroundImage(Base):
     width: Mapped[int] = mapped_column(Integer)
     height: Mapped[int] = mapped_column(Integer)
     frames: Mapped[int] = mapped_column(Integer)
-    source: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    source: Mapped[dict | None] = mapped_column(Document, nullable=True)
     data: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True, nullable=True)
     storage_bucket: Mapped[str | None] = mapped_column(String(255), nullable=True)
     storage_key: Mapped[str | None] = mapped_column(String(512), nullable=True)
@@ -208,7 +215,80 @@ class Bookmark(Base):
 class PersonalPreference(Base):
     __tablename__ = 'dock_personal_preferences'
     user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id', ondelete='CASCADE'), primary_key=True)
-    values: Mapped[dict] = mapped_column(JSON, default=dict)
+    values: Mapped[dict] = mapped_column(Document, default=dict)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TodayTask(Base):
+    __tablename__ = 'dock_today_tasks'
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id', ondelete='CASCADE'), index=True)
+    name: Mapped[str] = mapped_column(String(160))
+    done: Mapped[bool] = mapped_column(Boolean, default=False)
+    important: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')
+    due: Mapped[str | None] = mapped_column(String(10))
+    created_at: Mapped[float] = mapped_column(Float, default=time.time)
+
+
+class SavedBookmark(Base):
+    __tablename__ = 'dock_saved_bookmarks'
+    bookmark_id: Mapped[str] = mapped_column(ForeignKey('dock_bookmarks.id', ondelete='CASCADE'), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id', ondelete='CASCADE'), index=True)
+    saved_at: Mapped[float] = mapped_column(Float, default=time.time)
 
 
 class BookmarkVisit(Base):
@@ -228,7 +308,7 @@ class ProxySource(Base):
     token_encrypted: Mapped[str] = mapped_column(Text)
     verify_tls: Mapped[bool] = mapped_column(Boolean, default=True)
     revision: Mapped[str] = mapped_column(String(64))
-    custom_api: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    custom_api: Mapped[dict | None] = mapped_column(Document, nullable=True)
 
 
 class ProxyPreview(Base):
@@ -237,7 +317,7 @@ class ProxyPreview(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id'), index=True)
     source_id: Mapped[str] = mapped_column(ForeignKey('dock_proxy_sources.id'), index=True)
     source_revision: Mapped[str] = mapped_column(String(64))
-    entries: Mapped[list] = mapped_column(JSON)
+    entries: Mapped[list] = mapped_column(Collection)
     expires_at: Mapped[float] = mapped_column(Float, index=True)
 
 
@@ -290,7 +370,7 @@ class TrashItem(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id'), index=True)
     kind: Mapped[str] = mapped_column(String(24))
     label: Mapped[str] = mapped_column(String(160))
-    snapshot: Mapped[dict] = mapped_column(JSON)
+    snapshot: Mapped[dict] = mapped_column(Document)
     created_at: Mapped[float] = mapped_column(Float, default=time.time)
     expires_at: Mapped[float] = mapped_column(Float, index=True)
 
@@ -307,6 +387,7 @@ class OperationPreview(Base):
 
 class ServiceMonitor(Base):
     __tablename__ = 'dock_service_monitors'
+    history: Mapped[list | None] = mapped_column(Collection)
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     name: Mapped[str] = mapped_column(String(120))
     link_url: Mapped[str] = mapped_column(String(2048), unique=True)
@@ -323,6 +404,13 @@ class ServiceMonitor(Base):
     revision: Mapped[str] = mapped_column(String(64))
 
 
+class MonitorRollup(Base):
+    __tablename__ = "dock_monitor_rollups"
+    monitor_id: Mapped[str] = mapped_column(ForeignKey("dock_service_monitors.id", ondelete="CASCADE"), primary_key=True)
+    revision: Mapped[str] = mapped_column(String(64))
+    hours: Mapped[dict] = mapped_column(Document)
+
+
 class ProxySync(Base):
     __tablename__ = 'dock_proxy_sync'
     source_id: Mapped[str] = mapped_column(ForeignKey('dock_proxy_sources.id', ondelete='CASCADE'), primary_key=True)
@@ -330,8 +418,8 @@ class ProxySync(Base):
     interval: Mapped[int] = mapped_column(Integer, default=900)
     scheme: Mapped[str] = mapped_column(String(8), default='auto')
     public_port: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    baseline: Mapped[list] = mapped_column(JSON, default=list)
-    inventory: Mapped[list] = mapped_column(JSON, default=list)
+    baseline: Mapped[list] = mapped_column(Collection, default=list)
+    inventory: Mapped[list] = mapped_column(Collection, default=list)
     revision: Mapped[str] = mapped_column(String(64), default='')
     checked_at: Mapped[float | None] = mapped_column(Float, nullable=True)
     next_check: Mapped[float] = mapped_column(Float, default=0, index=True)
@@ -341,9 +429,9 @@ class ProxySync(Base):
 class FooterMetric(Base):
     __tablename__ = 'dock_footer_metrics'
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
-    config: Mapped[dict] = mapped_column(JSON)
+    config: Mapped[dict] = mapped_column(Document)
     token_encrypted: Mapped[str] = mapped_column(Text, default='')
-    result: Mapped[dict] = mapped_column(JSON, default=dict)
+    result: Mapped[dict] = mapped_column(Document, default=dict)
     checked_at: Mapped[float | None] = mapped_column(Float, nullable=True)
     attempted_at: Mapped[float] = mapped_column(Float, default=0)
     next_check: Mapped[float] = mapped_column(Float, default=0, index=True)
@@ -355,10 +443,10 @@ class ServiceIntegration(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id'), index=True)
     provider: Mapped[str] = mapped_column(String(24), default='proxmox')
-    config: Mapped[dict] = mapped_column(JSON)
+    config: Mapped[dict] = mapped_column(Document)
     token_encrypted: Mapped[str] = mapped_column(Text)
     revision: Mapped[str] = mapped_column(String(64))
-    result: Mapped[dict] = mapped_column(JSON, default=dict)
+    result: Mapped[dict] = mapped_column(Document, default=dict)
     checked_at: Mapped[float | None] = mapped_column(Float)
     next_check: Mapped[float] = mapped_column(Float, default=0)
     checking_until: Mapped[float] = mapped_column(Float, default=0)
@@ -381,3 +469,86 @@ class IntegrationTask(Base):
     detail: Mapped[str] = mapped_column(String(240), default='')
     created_at: Mapped[float] = mapped_column(Float, default=time.time)
     checked_at: Mapped[float] = mapped_column(Float, default=0)
+
+
+class WidgetInstance(Base):
+    __tablename__ = 'dock_widget_instances'
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id'), index=True)
+    tab_id: Mapped[str | None] = mapped_column(ForeignKey('dock_tabs.id', ondelete='CASCADE'), index=True)
+    integration_id: Mapped[str | None] = mapped_column(ForeignKey('dock_service_integrations.id', ondelete='SET NULL'), index=True)
+    source_id: Mapped[str | None] = mapped_column(String(36))
+    widget_type: Mapped[str] = mapped_column(String(80))
+    schema_version: Mapped[int] = mapped_column(Integer)
+    enabled: Mapped[bool] = mapped_column(Boolean)
+    title: Mapped[str] = mapped_column(String(80))
+    config: Mapped[dict] = mapped_column(Document)
+    layout: Mapped[dict] = mapped_column(Document)
+
+
+class AppDocument(Base):
+    """One revision per account and app. No shared bookmark content is embedded."""
+    __tablename__ = 'dock_app_documents'
+    user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id', ondelete='CASCADE'), primary_key=True)
+    app: Mapped[str] = mapped_column(String(32), primary_key=True)
+    revision: Mapped[str] = mapped_column(String(36), default=new_id)
+    records: Mapped[list] = mapped_column(Collection)
+    count: Mapped[int] = mapped_column(Integer)
+    updated_at: Mapped[float] = mapped_column(Float, default=time.time)
+
+
+class BookmarkLayout(Base):
+    """Per-account placement references. Widget options stay on WidgetInstance."""
+    __tablename__ = 'dock_bookmark_layouts'
+    user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id', ondelete='CASCADE'), primary_key=True)
+    revision: Mapped[str] = mapped_column(String(36))
+    tiles: Mapped[list] = mapped_column(Collection)
+
+
+class DeviceGrid(Base):
+    __tablename__ = 'dock_device_grids'
+    user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id', ondelete='CASCADE'), primary_key=True)
+    device: Mapped[str] = mapped_column(String(12), primary_key=True)
+    revision: Mapped[str] = mapped_column(String(36))
+    tiles: Mapped[list] = mapped_column(Collection)
+
+
+class DockHub(Base):
+    __tablename__ = 'dock_hubs'
+    user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id', ondelete='CASCADE'), primary_key=True)
+    revision: Mapped[str] = mapped_column(String(36), default=new_id)
+    settings: Mapped[dict] = mapped_column(Document, default=dict)
+    webhook: Mapped[str] = mapped_column(Text, default='')
+
+
+class DockEvent(Base):
+    __tablename__ = 'dock_events'
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id', ondelete='CASCADE'), index=True)
+    recipient: Mapped[str] = mapped_column(String(36), default='')
+    at: Mapped[float] = mapped_column(Float, default=time.time, index=True)
+    kind: Mapped[str] = mapped_column(String(24))
+    message: Mapped[str] = mapped_column(Text)
+    url: Mapped[str] = mapped_column(Text,default='')
+    seen: Mapped[bool] = mapped_column(Boolean,default=False)
+
+
+class DockProbe(Base):
+    __tablename__ = 'dock_probes'
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id',ondelete='CASCADE'),index=True)
+    config: Mapped[dict] = mapped_column(Document)
+    state: Mapped[dict] = mapped_column(Document, default=dict)
+    history: Mapped[dict] = mapped_column(Document, default=dict)
+    next_check: Mapped[float] = mapped_column(Float, default=0,index=True)
+    lease: Mapped[str] = mapped_column(String(36),default='')
+
+class DockRecord(Base):
+    """Per-owner private state for deliveries, snapshots and calendar reconciliation."""
+    __tablename__ = 'dock_records'
+    user_id: Mapped[int] = mapped_column(ForeignKey('dock_users.id', ondelete='CASCADE'), primary_key=True)
+    key: Mapped[str] = mapped_column(String(96), primary_key=True)
+    data: Mapped[dict] = mapped_column(Document, default=dict)
+    secret: Mapped[str] = mapped_column(Text, default='')
+    token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    at: Mapped[float] = mapped_column(Float, default=time.time)

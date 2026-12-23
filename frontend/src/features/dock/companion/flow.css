@@ -1,0 +1,114 @@
+.hub-center .fc-jumps,.fc-cards{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0
+}
+.hub-center .fc-jumps{margin-bottom:16px}
+.hub-center .fc-jumps button{justify-content:space-between;padding:10px 12px;background:var(--wash);color:var(--accent)}
+.hub-center .fc-jumps button::after{content:"›";font-size:16px;line-height:1}
+.hub-center .fc-jumps button:hover{border-color:var(--accent)}
+@media(min-width:580px) and (min-height:531px){
+  .editor-dialog.hub-center .hc-menu[data-grouped=true][aria-label]{
+    padding:4px 18px 14px 106px;
+    grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow-x:hidden
+  }
+  .hub-center .hc-menu button[data-section]{position:relative}
+  .hub-center .hc-menu button[data-section]::before{
+    position:absolute;left:-80px;content:attr(data-section);color:var(--subtext);
+    font-size:11px;width:70px;text-align:left;border-right:1px solid var(--line);pointer-events:none
+  }
+}
+.hub-center .fc-review{border:1px solid var(--line);border-radius:9px;padding:10px;flex-basis:100%;min-width:0}
+.fc-review label{display:flex;align-items:center;gap:7px;font-size:12px;margin-block:6px;overflow-wrap:anywhere}
+.fc-cards>article,.fc-record{
+  display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:8px;padding:12px;
+  border:1px solid var(--control-border);border-radius:10px;background:color-mix(in srgb,var(--base) 56%,transparent);
+  overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+.fc-cards strong{font-size:18px;color:var(--accent)}
+.fc-cards [data-warn=true] strong,.fc-record [data-warn=true]{color:var(--peach)}
+.fc-capacity{position:relative;height:8px;overflow:hidden;border-radius:3px;background:var(--control-border)}
+.fc-capacity>*{position:absolute;inset-block:0}
+.fc-capacity i{left:0;background:var(--green)}
+[data-warn=true] .fc-capacity i{background:var(--peach)}
+.fc-capacity i+i{box-shadow:inset 0 0 0 9px #0003}
+.fc-capacity span{right:0;border-left:1px solid var(--text);background:repeating-linear-gradient(-45deg,var(--control-border) 0 2px,transparent 2px 4px)}
+.cp-sheet .fc-alloc input[type=number]{width:74px}
+.fc-record :is(input,select),.cp-sheet:has(.fc-cards) :is(input,select){min-width:0;max-width:100%}
+.fc-recover{display:grid;gap:6px}
+.fc-recover:empty::after{content:"이어 작업할 초안이 없습니다.";font-size:13px;color:var(--subtext)}
+.fc-tracks{max-height:39dvh;overflow:auto;contain:layout;scrollbar-width:thin}
+.fc-tracks>div,.fc-tracks section>label{display:flex;align-items:center;padding:9px 4px;gap:12px;border-bottom:1px solid var(--control-border)}
+.fc-tracks span{flex:1;overflow-wrap:anywhere}
+.fc-tracks section>b{display:block;padding-block:10px;color:var(--accent)}
+.fc-inline:popover-open{display:grid;gap:4px;position:fixed;inset:auto;margin:0;box-sizing:border-box;width:226px;
+  padding:10px;border-radius:12px;background:var(--surface);color:var(--text);border:1px solid var(--control-border);
+  font-size:12px;box-shadow:0 10px 32px #0003}
+.fc-inline b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px}
+.fc-inline:popover-open>button{display:flex;width:auto;justify-content:space-between;padding:8px;border-radius:6px;color:var(--text);font:inherit;background:var(--control-bg);border:1px solid transparent}
+.fc-inline button[aria-pressed=true] span{color:var(--accent)}
+.fc-inline button:hover{border-color:var(--accent)}
+.cp-sheet .cx-manager .cx-title small{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;min-width:0;max-width:100%;line-height:1.6}
+.cp-sheet .cx-manager .cp-row .cx-title{grid-template-columns:minmax(0,1fr)}
+.cp-sheet:has(.fc-record) .ds-line label {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.cp-sheet .ds-sections button{font-weight:600}
+.cp-sheet .ds-sections button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 13%,var(--surface))}
+.music .cc-lists .album-rail[data-view=cards]{display:flex;gap:10px;scroll-snap-type:x proximity;padding:3px;overflow-x:auto}
+.music .cc-lists .album-rail[data-view=cards] button{scroll-snap-align:start;min-width:min(174px,84%);max-width:220px}
+.music .cc-lists .album-rail[data-view=cards] button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+@media(max-width:480px){
+  .cp-sheet .fc-alloc input[type=number]{width:60px}
+  .fc-cards{grid-template-columns:minmax(0,1fr)}
+  .hub-center .fc-jumps button{font-size:11px;padding:9px 6px}
+  .cp-sheet .cx-manager .cc-location{display:grid;height:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  .cp-sheet .cx-manager .cc-location>b{grid-column:1/-1}
+  .cp-sheet .cx-manager .cc-location button span{display:inline;font-size:11px}
+  .cp-sheet .cx-manager .cc-location button svg{display:none}
+  .startpage .startpage-main:has(.music-browse) .startpage-heading:has(.tool-title){display:flex;flex-wrap:nowrap;gap:4px;padding-bottom:6px}
+  .startpage .startpage-main:has(.music-browse) .tool-title{min-width:0;gap:3px;flex:1}
+  .startpage .startpage-main:has(.music-browse) .tool-title h1{font-size:13px;min-width:0;white-space:normal;word-break:keep-all}
+  .startpage .startpage-main:has(.music-browse) .home-heading-actions{gap:2px;flex:none}
+  .startpage .startpage-main:has(.music-browse) .home-heading-actions button{width:27px;min-width:25px;padding-inline:3px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .hub-center .hc-content,.cp-sheet .fc-record,.fc-inline:popover-open{animation:fc-appear .16s ease-out}
+  .hub-center .hc-menu button,.cp-sheet .ds-sections button{transition:background-color .15s,color .15s,border-color .15s}
+}
+@keyframes fc-appear{from{opacity:.25;transform:translateY(3px)}}
+html[data-page-motion=off] :is(.hc-content,.fc-record,.fc-inline:popover-open){animation:none}
+
+
+.cp-sheet .fc-back+strong{margin-inline:10px auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-sheet .at-actions:has(button:nth-child(3)){flex-wrap:wrap}
+.fc-result,.fc-sync-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+.cp-sheet :is(.fc-result,.fc-sync-head,.fc-tracks,.fc-chips) button{flex:none;font-size:12px;padding:6px 9px}
+.fc-result small{overflow-wrap:anywhere}
+.fc-chips{display:flex;gap:6px;flex-wrap:wrap;max-height:135px;overflow:auto}
+.fc-chips button svg{flex:none}
+.fc-chips button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.fc-tracks>div>span,.fc-tracks section>label>span{min-width:0}
+.fc-tracks>div>small{flex:none}
+.fc-sync section{padding-bottom:10px}
+.fc-sync-head{position:sticky;top:0;padding:10px 3px;border-bottom:1px solid var(--control-border);background:var(--surface);z-index:1}
+.fc-sync-head>div{min-width:0;overflow-wrap:anywhere}
+.fc-sync-head b{color:var(--accent)}
+.fc-sync-head small{display:block;margin-top:4px}
+.fc-sync>section>small{display:block;padding:12px 4px}
+.fc-sync label:has(input:checked){background:var(--option-hover)}
+.cp-sheet .fc-metric-filter input{flex:1 1 135px}
+.cp-sheet .fc-metric-filter select{flex:1 1 110px}
+.cp-sheet .ca-filters .fc-result button{border-color:transparent;min-height:28px;padding:4px 6px;background:none;color:var(--accent)}
+@media(max-width:590px){
+  .cp-sheet .ca-filters .at-manage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+  .cp-sheet .ca-filters .at-manage input{grid-column:1/-1;width:100%}
+  .cp-sheet .ca-filters .at-manage select{min-width:0;max-width:100%;width:100%;padding-inline:5px}
+  .cp-sheet .ca-filters .at-manage :is(select,button){font-size:11px}
+  .cp-sheet .at-actions:has(button:nth-child(3)) button{font-size:11px;padding-inline:7px}
+  .cp-sheet .at-actions:has(button:nth-child(3)){gap:4px}
+}
+@media(max-width:345px){
+  .cp-sheet .ca-filters .at-manage{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cp-sheet .ca-filters .at-manage>button{grid-column:1/-1}
+}
+@media(max-height:520px){
+  .cp-sheet .ca-filters{position:static}
+  .cp-sheet .fc-sync-head{position:static}
+}

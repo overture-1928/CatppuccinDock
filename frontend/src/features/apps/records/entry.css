@@ -1,0 +1,81 @@
+.ws .ws-entry[open], .ws .occurrence-dialog[open] {
+  --edge: clamp(14px, 4vw, 22px);
+  --room: max(16px, min(5dvh, 44px));
+  width: min(556px, calc(100vw - 24px));
+  inset-block: var(--view-top, 0px) var(--view-bottom, 0px);
+  max-height: calc(100dvh - var(--view-top, 0px) - var(--view-bottom, 0px) - var(--room));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.ws .ws-entry > .card-heading, .ws .occurrence-dialog > .card-heading {
+  display:flex; align-items:center; justify-content:flex-start; gap:10px;
+  flex:none; margin:0; padding:16px var(--edge); border-bottom:1px solid var(--line);
+}
+.ws .ws-entry > .card-heading button, .ws .occurrence-dialog > .card-heading button {
+  margin-inline-start:auto; background:transparent; border:0;
+}
+.ws .ws-entry > .card-heading button:hover, .ws .occurrence-dialog > .card-heading button:hover {
+  background: var(--option-hover);
+}
+.entry-symbol {
+  color:var(--active-text); width:34px; height:34px; display:grid; place-items:center;
+  background:var(--wash); border-radius:10px; flex:none;
+}
+.ws .ws-entry > form, .ws .occurrence-dialog > form {
+  display:flex; flex-direction:column; min-height:0; padding:0; gap:0; flex:1 1 auto;
+}
+.ws .entry-body, .ws-entry > .edit-review {
+  min-height:0; padding:16px var(--edge) 20px;
+  overflow:auto; scrollbar-width:thin; scrollbar-gutter:stable;
+  scroll-padding:12px; overscroll-behavior:contain;
+  container:entry / inline-size;
+}
+.ws .entry-body > :not(:first-child) { margin-top:14px; }
+.ws .entry-body > p { margin:0 0 8px; overflow-wrap:anywhere; }
+.entry-fields { display:grid; gap:14px 16px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.entry-field:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; align-content:start; }
+.entry-field[data-short=false] { grid-column:1/-1; }
+.ws .entry-field :is(input,select,textarea), .ws .entry-body > label > input {
+  width:100%; min-height:39px; min-width:0; font-weight:400; padding:9px 11px;
+}
+.ws .entry-field textarea { min-height:98px; font-size:14px; line-height:1.6; font-weight:400; }
+.ws .ws-entry[data-tool=snippets] textarea { font-family:ui-monospace,monospace; tab-size:2; }
+.entry-caption,.entry-tools { display:flex; align-items:center; gap:6px; min-width:0; }
+.entry-caption { min-height:23px; }
+.entry-caption label { overflow-wrap:anywhere; }
+.entry-tools { margin-inline-start:auto; flex:none; }
+.ws .entry-caption small { font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.ws .entry-tools button:has(svg) {
+  min-height:26px; width:26px; padding:4px; margin:0;
+  border:0; border-radius:6px; color:var(--subtext); background:var(--control-bg);
+}
+.ws .entry-tools button:is(:focus-visible,:hover,[aria-pressed=true]) { color:var(--active-text); background:var(--wash); }
+.ws .entry-tools button svg { width:14px; height:14px; }
+.entry-field [aria-invalid=true] { border-color:var(--red); }
+.entry-issue { color:var(--red); font-size:12px; overflow-wrap:anywhere; }
+.ws .entry-footer {
+  flex:none; padding:13px var(--edge); border-top:1px solid var(--line);
+  background:color-mix(in srgb,var(--text) 2%,var(--surface));
+}
+.ws .entry-footer > p[role=alert] { margin:0 0 9px; max-height:14dvh; overflow:auto; }
+.ws .entry-footer .ws-draft-actions { justify-content:space-between; }
+.ws .ws-entry .ws-draft-actions > button { margin:0; padding:8px 14px; min-width:82px; min-height:38px; }
+.ws .ws-entry[data-writing=true] { width:min(820px,100vw - 20px); height:min(860px,100dvh - var(--room)); }
+.ws-entry[data-writing=true] :is(.entry-body,.entry-fields,.entry-field[data-focus=true]) {
+  flex:1; display:flex; flex-direction:column; min-height:0;
+}
+.ws-entry[data-writing=true] .entry-body > :not(.entry-fields) { display:none; }
+.ws .ws-entry[data-writing=true] .entry-fields { margin:0; gap:0; }
+.ws .ws-entry[data-writing=true] textarea { flex:1; resize:none; min-height:94px; font-size:15px; line-height:1.75; }
+@container entry (max-width:380px) {
+  .entry-fields { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .entry-caption { flex-wrap:wrap; }
+}
+@media(max-height:520px) {
+  .ws .ws-entry > .card-heading, .ws .occurrence-dialog > .card-heading { padding-block:8px; }
+  .ws .entry-footer { padding-block:8px; }
+  .ws .entry-body { padding-block:10px; }
+  .entry-symbol { width:29px; height:29px; }
+}

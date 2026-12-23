@@ -43,6 +43,27 @@ class AuthenticationTests(unittest.TestCase):
         self.assertFalse(status.json()["authenticated"])
         self.assertEqual(status.headers["cache-control"], "no-store")
 
+    def test_account_context_stops_stale_tabs_before_read_write_or_logout(self):
+        self.setup_owner()
+        context = self.client.get("/api/auth/status").json()["account_context"]
+        matching = {**HEADERS, "X-Dock-Context": context}
+        self.assertEqual(self.client.get("/api/portal", headers=matching).status_code, 200)
+        self.assertEqual(self.client.get("/api/portal").status_code, 200)
+        for wrong in ("999999.admin", context.replace(".admin", ".member")):
+            stale = {**HEADERS, "X-Dock-Context": wrong}
+            attempts = [
+                self.client.get("/api/portal", headers=stale),
+                self.client.post("/api/today/tasks", headers=stale, json={"name":"stale tab"}),
+                self.client.post("/api/auth/logout", headers=stale),
+            ]
+            for response in attempts:
+                self.assertEqual(response.status_code, 409)
+                self.assertEqual(response.headers["X-Dock-Issue"], "account-changed")
+        self.assertEqual(self.client.get("/api/today", headers=matching).json()["tasks"], [])
+        self.assertEqual(self.client.post("/api/auth/logout", headers=matching).status_code, 200)
+        self.assertEqual(self.client.get("/api/portal", headers=matching).status_code, 401)
+        self.assertIsNone(self.client.get("/api/auth/status").json()["account_context"])
+
     def test_setup_requires_one_time_code_and_only_allows_one_owner(self):
         response = self.client.post("/api/auth/setup", json={**CREDENTIALS, "setup_code": "wrong"}, headers=HEADERS)
         self.assertEqual(response.status_code, 403)

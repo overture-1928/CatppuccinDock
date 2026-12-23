@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><style>
+    body {
+      width: 300px;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      padding: 14px;
+      font: 14px system-ui;
+    }
+    input,
+    button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px;
+      margin-top: 9px;
+      color: inherit;
+      border: 1px solid #45475a;
+      border-radius: 8px;
+      background: #181825;
+    }
+    details {
+      margin: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+      color: #cba6f7;
+    }
+    #preview {
+      max-height: 165px;
+      overflow: auto;
+      overflow-wrap: anywhere;
+      margin-top: 8px;
+    }
+    button {
+      color: #181825;
+      background: #a6e3a1;
+      cursor: pointer;
+    }
+    p {
+      overflow-wrap: anywhere;
+      color: #bac2de;
+    }</style
+  ><strong>CatppuccinDock</strong>
+  <p></p>
+  <label>내 독 주소<input type="url" required placeholder="https://dock.example.org/" /></label
+  ><button>독에서 분류하고 저장</button
+  ><button id="capture">현재 화면과 본문 저장</button
+  ><button id="tabs">현재 창의 탭 묶음 보내기</button
+  ><small
+    >민감한 내용이 없는지 확인하세요. 저장한 파일은 독의 북마크 우클릭 → 서비스 상세에서 가져올 수
+    있습니다.</small
+  >
+  <details>
+    <summary>출처와 인용문</summary>
+    <small
+      >선택한 링크 또는 현재 주소를 저장합니다. 출처는 쿼리와 해시를 뺀 현재 문서 또는 이전 문서입니다. 저장
+      전에 메모에서 수정할 수 있습니다.</small
+    >
+    <button id="quote">선택한 링크와 출처 보내기</button>
+  </details>
+  <details>
+    <summary>작업별 창 복원</summary>
+    <label>작업 이름<input id="job" maxlength="70" placeholder="개발 · 문서" /></label>
+    <small>현재 프로필의 일반 창만 저장합니다. 주소에 민감한 값이 있는지 확인한 후 파일을 보관하세요.</small>
+    <button id="save-session">탭 묶음 파일 저장</button>
+    <label>작업 파일 읽기<input id="load-session" type="file" accept=".json" /></label>
+    <button id="review-session">열린 탭과 대조</button>
+    <div id="preview"></div>
+    <button hidden id="apply-session">순서·고정 상태 복원</button>
+  </details>
+  <button id="open-side">독 사이드바 열기</button>
+  <small>독을 연 탭을 유지하고 상단 독 센터에서 ‘사이트별 개인 메모’를 켜세요. 사이드바 첫 연결 시 주소와 탭 권한을 확인합니다.</small>
+  <script src="popup.js"></script>
+</html>

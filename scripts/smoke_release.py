@@ -88,7 +88,7 @@ def run_stack(images, platform):
     with tempfile.TemporaryDirectory(prefix='dock-release-smoke-') as directory:
         compose = [
             'docker', 'compose', '--env-file', '/dev/null', '--project-directory', directory,
-            '-p', project, '-f', str(ROOT/'docker-compose.yml'), '-f', str(ROOT/'compose.release-smoke.yml'),
+            '-p', project, '-f', str(ROOT/'docker-compose.yml'), '-f', str(ROOT/'deploy/compose/compose.release-smoke.yml'),
         ]
         status = 1
         try:

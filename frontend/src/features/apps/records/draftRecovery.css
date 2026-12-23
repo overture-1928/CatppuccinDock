@@ -1,0 +1,124 @@
+.ws .ws-drafts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 3px;
+  background: var(--wash);
+  border-radius: 8px;
+  font-size: 12px;
+}
+.ws .ws-drafts button {
+  font-size: 12px;
+  background: none;
+  border: 0;
+  min-height: 32px;
+  min-width: 32px;
+  padding: 4px 8px;
+  flex: none;
+  white-space: nowrap;
+}
+.ws .ws-drafts button:hover {
+  background: var(--option-hover);
+}
+.ws .ws-drafts .ws-resume {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  color: var(--active-text);
+}
+.ws .ws-resume span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--subtext);
+  margin-left: 4px;
+}
+.ws .ws-drafts svg {
+  flex: none;
+}
+
+.ws .ws-drafts button[aria-pressed="true"] {
+  color: var(--active-text);
+  background: var(--option-hover);
+}
+.ws .ws-drafts[role="status"] {
+  justify-content: space-between;
+  padding-inline-start: 10px;
+}
+.ws .ws-draft-list .ws-draft-item {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: start;
+  padding: 10px;
+  margin-top: 8px;
+}
+.ws .ws-draft-item > svg {
+  color: var(--tint);
+  flex: none;
+}
+.ws .ws-draft-item > span {
+  min-width: 0;
+}
+.ws .ws-draft-item strong {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.tool-drafts, .tool-drafts :is(span, a) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tool-drafts {
+  flex: none;
+  overflow-x: auto;
+  padding: 3px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--subtext);
+  scrollbar-width: thin;
+}
+.tool-drafts :is(span, a) {
+  flex: none;
+  white-space: nowrap;
+  padding: 6px 9px;
+}
+.tool-drafts a {
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  background: var(--control-bg);
+  border-radius: 8px;
+}
+.tool-drafts a:hover {
+  background: var(--option-hover);
+}
+.tool-drafts b {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 350px) {
+  .ws .ws-drafts button {
+    padding-inline: 4px;
+    gap: 3px;
+  }
+  .ws .ws-drafts .ws-resume > b {
+    display: none;
+  }
+}
+
+
+.ws .ws-draft-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ws .ws-draft-actions > button:first-child {
+  margin-left: 0;
+}
+.ws .ws-drafts .ws-resume > b {
+  white-space: nowrap;
+  flex: none;
+}

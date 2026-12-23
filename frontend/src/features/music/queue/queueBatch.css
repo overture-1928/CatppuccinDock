@@ -1,0 +1,18 @@
+.qb-body,.qb-songs,.qb-songs label>span{display:grid;min-width:0;gap:4px}
+.qb-body{gap:10px;grid-template-columns:minmax(0,1fr)}
+.qb-body .ds-line small{margin-left:auto;color:var(--subtext)}
+.qb-songs{align-content:start;max-height:clamp(120px,calc(85dvh - 300px),450px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.cp-sheet .qb-songs label{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;border:1px solid transparent;border-radius:9px;cursor:pointer}
+.qb-songs label:first-child{margin-top:2px}
+.qb-songs label:is(:hover,:focus-within){background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.cp-sheet .qb-songs label[data-picked=true]{background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:color-mix(in srgb,var(--accent) 38%,transparent)}
+.qb-songs label:has(.qb-now){cursor:default}
+.qb-songs :is(small,b){min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.qb-songs label>.qb-now{display:flex;align-items:center;gap:5px;color:var(--accent);font-size:11px}
+.qb-songs input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+.qb-actions button{flex:1 1 auto;justify-content:center}
+.qb-actions button:last-child{color:var(--red)}
+@media(max-width:440px){
+  .cp-sheet .qb-actions button{padding-inline:6px;font-size:12px}
+  .qb-body .ds-line small{margin:0}
+}

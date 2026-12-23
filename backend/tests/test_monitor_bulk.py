@@ -59,7 +59,7 @@ class MonitorBulkTests(unittest.TestCase):
         with SessionLocal.begin() as db:
             for name,enabled,checked,status in (('up',True,now-30,200),('auth',True,now-7200,403),('recent',True,now,200),('off',False,None,None)):
                 db.add(ServiceMonitor(name=name,link_url=f'https://{name}.test/',check_url=f'https://{name}.test/',enabled=enabled,checked_at=checked,http_status=status,state='up' if checked else 'pending',next_check=now+86400,revision=name))
-        with patch('app.api.monitoring.run_batch') as job:
+        with patch('app.modules.monitoring.router.run_batch') as job:
             response=self.client.post('/api/admin/monitors/check-all',headers=HEADERS)
             self.assertEqual(response.status_code,200,response.text);result=response.json();self.assertEqual(len(result['queued_ids']),2);self.assertEqual(result['skipped'],1);job.assert_called_once_with(result['queued_ids'])
         with patch('app.services.monitoring.check_url',return_value={'state':'up','http_status':200,'detail':'정상 응답'}):

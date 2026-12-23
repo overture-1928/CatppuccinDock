@@ -1,0 +1,447 @@
+.fg,
+.fg label,
+.fg-record,
+.fg-view,
+.fg-board section,
+.fg-node,
+.fg-month section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fg {
+  font-size: 13px;
+  align-items: stretch;
+  margin: 6px 0;
+  color: var(--text);
+}
+.fg label {
+  gap: 5px;
+  font-size: 12px;
+}
+.fg :is(input, textarea, select):not([type="checkbox"]) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 9px 11px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--base);
+  color: var(--text);
+}
+.fg :is(input, select, textarea):focus-visible {
+  outline: 1px solid var(--mauve);
+}
+.fg textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+.fg input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+}
+.fg .hc-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+}
+.fg .hc-row > strong {
+  margin-inline-end: auto;
+}
+.fg :is(small, th),
+.fg-view small,
+.fg-launch small {
+  color: var(--subtext);
+  font-size: 11px;
+  font-weight: 500;
+}
+.fg-launch button,
+.fg-view button,
+.fg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+.fg-launch button {
+  padding: 6px 10px;
+  border: 1px solid var(--control-border);
+  background: var(--wash);
+  border-radius: 9px;
+  font-size: 12px;
+}
+.fg button[aria-pressed="true"],
+.fg-launch button:hover,
+.fg .hc-main {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+}
+.fg-field,
+.fg-pair,
+.fg-month {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fg-field {
+  grid-template-columns: 24px 1.25fr 1fr 34px;
+  align-items: center;
+}
+.fg-field > :nth-child(5) {
+  grid-column: 2/-1;
+}
+.fg-field > b {
+  color: var(--mauve);
+  text-align: center;
+}
+.fg-scroll {
+  min-width: 0;
+  max-width: 100%;
+  max-height: 48svh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.fg-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+.fg-scroll :is(td, th) {
+  max-width: 280px;
+  min-width: 84px;
+  padding: 6px;
+  border-bottom: 1px solid var(--control-border);
+  vertical-align: top;
+}
+.fg-scroll th {
+  position: sticky;
+  top: 0;
+  background: var(--mantle);
+  z-index: 1;
+}
+.fg td button,
+.fg-view button {
+  background: none;
+  border: 0;
+  padding: 3px;
+  text-align: left;
+  justify-content: start;
+}
+.fg td button:hover,
+.fg-view button:hover {
+  color: var(--accent);
+}
+.fg-record {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch !important;
+  padding: 12px !important;
+  gap: 7px !important;
+  text-align: left;
+  border-radius: 12px;
+}
+.fg-record > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+.fg-board {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  overflow-x: auto;
+}
+.fg-board section {
+  min-width: 164px;
+  flex: 1;
+}
+.fg-board section,
+.fg-month section,
+.fg section {
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--wash);
+  border: 1px solid var(--control-border);
+  min-height: 72px;
+}
+.fg-month {
+  grid-template-columns: repeat(7, minmax(74px, 1fr));
+  min-width: 590px;
+  gap: 5px;
+}
+.fg-month button {
+  font-size: 11px;
+  padding: 2px 4px;
+}
+.fg-month section {
+  gap: 3px;
+  padding: 3px;
+  min-height: 54px;
+}
+.fg-view {
+  font-size: 12px;
+  gap: 4px;
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  width: 100%;
+}
+.fg-view > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: space-between;
+  min-width: 0;
+}
+.fg-view > div + div {
+  border-top: 1px solid var(--control-border);
+}
+.fg-view > div + div button:first-child {
+  flex: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+.fg-view :is(strong, small) {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.fg-view button:first-child:hover {
+  background: var(--wash);
+}
+.fg-picks {
+  max-height: 235px;
+}
+.fg-picks label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 7px;
+  gap: 10px;
+  border-bottom: 1px solid var(--control-border);
+}
+.fg-picks label small {
+  margin-left: auto;
+}
+.fg-canvas {
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  background:
+    radial-gradient(color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1px) 0 0/16px 16px,
+    var(--mantle);
+}
+.fg-node {
+  position: absolute;
+  gap: 2px;
+  width: 144px;
+  background: var(--base);
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  padding: 6px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 12px #0002;
+}
+.fg-node[data-active="true"] {
+  border-color: var(--mauve);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mauve) 13%, transparent);
+}
+.fg .fg-node button {
+  padding: 4px;
+  cursor: grab;
+  background: transparent;
+  border: 0;
+  justify-content: start;
+}
+.fg .fg-node > div {
+  display: flex;
+  justify-content: space-between;
+}
+.fg .fg-node > div > button {
+  font-size: 11px;
+  color: var(--green);
+  cursor: crosshair;
+}
+.fg .fg-node > div > button + button {
+  color: var(--peach);
+}
+.fg-media {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.fg-media img,
+.fg-media video {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.fg audio {
+  max-width: 100%;
+  height: 36px;
+}
+.fg iframe {
+  width: 100%;
+  height: 48vh;
+  border: 0;
+}
+.fg pre {
+  font: 12px/1.7 monospace;
+  white-space: pre-wrap;
+  max-height: 45vh;
+  overflow: auto;
+  background: var(--mantle);
+  border-radius: 8px;
+  padding: 10px;
+}
+.fg .fg-reading {
+  font: 15px/1.9 system-ui;
+  padding: 20px;
+}
+.fg .fg-good {
+  color: var(--green);
+}
+.fg .fg-bad {
+  color: var(--peach);
+}
+.startpage[data-mask~="links"]
+  :is(.startpage-links, .startpage-shelf, .bookmark-shelf, .category-links, .startpage-art-title),
+.startpage[data-mask~="cards"]
+  :is(.home-tile, .widget-card, .hub-footer > span, .widget-grid, .dashboard-widget),
+.startpage[data-mask~="art"] .startpage-art,
+.startpage[data-mask~="notes"]
+  :is(
+    .startpage-content[data-tools="true"],
+    .startpage-content[data-agenda="true"],
+    .startpage-content[data-today="true"]
+  )
+  .startpage-main {
+  visibility: hidden !important;
+}
+@media (max-width: 580px) {
+  .fg-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fg .hc-row > * {
+    max-width: 100%;
+  }
+  .fg-field {
+    grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr) 30px;
+  }
+}
+
+.app-picker .placement-search {
+  flex-wrap: wrap;
+}
+.app-picker .placement-search .catalog-search {
+  flex: 1 1 205px;
+}
+.app-picker .create-widget:last-child {
+  color: var(--accent);
+  border-color: var(--control-border);
+  background: var(--wash);
+}
+@media (max-width: 620px) {
+  .app-picker .placement-search .catalog-search {
+    flex-basis: 100%;
+  }
+  .app-picker .placement-search .create-widget {
+    flex: 1 1 125px;
+    padding-inline: 4px;
+    justify-content: center;
+    font-size: 11px;
+    min-height: 35px;
+  }
+}
+.editor-dialog.hub-center nav[aria-label="독 센터 메뉴"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.editor-dialog.hub-center nav[aria-label="독 센터 메뉴"] button {
+  min-width: 0;
+  padding-inline: 3px;
+}
+.editor-dialog.hub-center .fg-node > small {
+  display: block;
+  margin-inline: 5px;
+  color: var(--subtext);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  line-height: 18px;
+}
+.editor-dialog.hub-center .fg-node > button {
+  font-size: 12px;
+  color: var(--text);
+  font-weight: 700;
+}
+.editor-dialog.hub-center .fg .fg-node {
+  background: var(--surface);
+  border-color: var(--control-border);
+}
+.editor-dialog.hub-center .fg .fg-node[data-active="true"] {
+  border-color: var(--mauve);
+}
+.editor-dialog.hub-center .fg :is(button, small) {
+  line-height: 1.45;
+}
+.editor-dialog.hub-center .fg input[type="checkbox"] {
+  flex: none;
+}
+.editor-dialog.hub-center .fg :is(input[type="number"], input[type="text"], select) {
+  min-height: 37px;
+}
+.editor-dialog.hub-center .fg label:has(> input[type="checkbox"]) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+.editor-dialog.hub-center .fg .fg-field button {
+  padding-inline: 7px;
+}
+.editor-dialog.hub-center .fg .fg-field button svg {
+  flex: none;
+}
+.editor-dialog.hub-center .fg .fg-field > b {
+  color: var(--subtext);
+  font-weight: 750;
+}
+@media (min-width: 760px) {
+  .editor-dialog.hub-center[data-large="true"] {
+    width: min(730px, calc(100vw - 80px));
+    height: min(850px, calc(100svh - 50px));
+  }
+}
+@media (max-width: 540px) {
+  .editor-dialog.hub-center nav[aria-label="독 센터 메뉴"] button {
+    line-height: 1.3;
+    padding-block: 4px;
+    gap: 3px;
+  }
+  .editor-dialog.hub-center nav[aria-label="독 센터 메뉴"] {
+    padding-bottom: 9px;
+  }
+  .editor-dialog.hub-center .fg .hc-row > :is(input, select) {
+    flex: 1 1 110px;
+  }
+  .editor-dialog.hub-center .fg .hc-row > input[type="checkbox"] {
+    flex: none;
+  }
+}
