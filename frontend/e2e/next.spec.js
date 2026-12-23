@@ -158,9 +158,9 @@ test("music keeps inline video on pause, controls volume and queue", async ({ pa
     }),
   );
   await page.goto("/?app=music");
-  await expect(btn(page, "Ditto 재생")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^재생 · Ditto(?: · |$)/ })).toBeVisible();
   const height = await page.locator(".startpage-panel").evaluate((el) => el.offsetHeight);
-  await btn(page, "Ditto 재생").click();
+  await page.getByRole("button", { name: /^재생 · Ditto(?: · |$)/ }).click();
   const frame = page.locator(".music-now iframe");
   await expect(frame).toBeVisible();
   await expect(page.locator(".yt-detached")).toBeHidden();
@@ -224,7 +224,7 @@ test("music keeps inline video on pause, controls volume and queue", async ({ pa
   await expect(page.locator(".music-row")).toHaveCount(1);
   await btn(page, "목록 비우기").click();
   await btn(page, "되돌리기").click();
-  await expect(page.getByRole("button", { name: /^밤편지 (일시정지|재생)$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(일시정지|재생) · 밤편지(?: · |$)/ })).toBeVisible();
 });
 
 test("named playlists survive reload and the starter catalog is optional", async ({ page }) => {

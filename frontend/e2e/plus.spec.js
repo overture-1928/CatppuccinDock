@@ -1435,7 +1435,7 @@ test("timed calendar import flags overlaps and appends without losing another de
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await button(page, "캘린더").click();
-    await button(page, "캘린더 일정 가져오기").click();
+    await button(page, "캘린더 일정 · .ics 가져오기").click();
     const dialog = page.getByRole("dialog", { name: "캘린더 일정 가져오기" });
     await dialog
       .getByLabel("캘린더 파일 선택")

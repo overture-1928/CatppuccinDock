@@ -10,6 +10,7 @@ import { calendarDate, calendarStep, monthDays, months } from "../../shared/lib/
 
 type ClockProps = { onChoose?:(day:string)=>void; now: Date; clock: { timezone?: string }; inert?: boolean };
 export default function CalendarClock(props: ClockProps) {
+  const clockText = formatClock(props.now, props.clock);
   const today = calendarDate(props.now, props.clock.timezone);
   const [selection, select] = useState<string | null>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -62,12 +63,12 @@ export default function CalendarClock(props: ClockProps) {
           aria-expanded={open}
           aria-pressed={pinned}
           aria-haspopup="dialog"
-          aria-label={tr("시계 · 달력 열기")}
+          aria-label={tr("시계 · 달력 열기") + " · " + clockText}
           className="statusbar-widget clock-widget"
           onClick={togglePin}
         >
           <DockIcon name="calendar" size={14} />
-          <time>{formatClock(props.now, props.clock)}</time>
+          <time>{clockText}</time>
         </button>
       )}
     >

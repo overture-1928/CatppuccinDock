@@ -99,7 +99,7 @@ function Pager(props: Props) {
   return <nav className={compact ? "bookmark-pages" : search ? "page-selector launch-pages" : "page-selector"} aria-label={name}>
     <button type="button" aria-label={arrowLabel("이전")}
       disabled={!page} onClick={() => jump(page - 1)}><ChevronLeft size={16}/></button>
-    <button className="page-jump" ref={button} type="button" aria-label={label} title={label} aria-describedby={id + "-value"}
+    <button className="page-jump" ref={button} type="button" aria-label={`${label} · ${page + 1} / ${total}`} title={label}
       aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}
       onKeyDown={e => {
         if (e.ctrlKey || e.altKey || e.metaKey) return;
@@ -116,7 +116,7 @@ function Pager(props: Props) {
           close(true);
         }
       }}>
-      <span id={id + "-value"} aria-live="polite"><b>{page + 1}</b> / {total}</span><ChevronDown size={13}/>
+      <span aria-live="polite"><b>{page + 1}</b> / {total}</span><ChevronDown size={13}/>
     </button>
     {open && <PageMenu key={page + "-" + total} {...props} picker={picker}/>}
     <button type="button" aria-label={arrowLabel("다음")}

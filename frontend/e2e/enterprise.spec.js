@@ -63,7 +63,7 @@ test("release · a proxy HTML success cannot replace login or silently discard i
   await page.route("**/api/auth/status",async r=>r.fulfill({json:{...await (await r.fetch()).json(),setup_required:false,password_login_enabled:true}}));
   await page.route("**/api/auth/login",r=>r.fulfill({status:200,contentType:"text/html",body:"<html>proxy error</html>"}));
   await page.goto("/");
-  await page.locator(".login-language").click();
+  await page.getByRole("button",{name:/^EN .*Switch to English/}).click();
   await expect(page.locator("html")).toHaveAttribute("lang","en");
   await page.reload();
   const name=page.getByLabel("Username",{exact:true});
@@ -73,7 +73,7 @@ test("release · a proxy HTML success cannot replace login or silently discard i
   await expect(page.getByRole("alert")).toContainText("could not be confirmed");
   await expect(name).toHaveValue("demo");
   await audit(page,"mobile login");
-  await page.locator(".login-language").click();
+  await page.getByRole("button",{name:"한국어로 전환"}).click();
   await expect(name).toHaveCount(0);
   await expect(page.locator("input[name=username]")).toHaveValue("demo");
 });

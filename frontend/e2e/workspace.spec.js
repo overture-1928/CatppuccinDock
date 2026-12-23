@@ -288,7 +288,7 @@ test("tool widget selects one tool and opens it from the detail layer", async ({
 
 test("the footer date opens the same calendar for tasks and events", async ({ page }) => {
   await page.goto("/");
-  await button(page, "시계 · 달력 열기").click();
+  await page.getByRole("button", { name: /^시계 · 달력 열기 · / }).click();
   const popup = page.getByRole("dialog", { name: "달력" });
   await popup.locator(".calendar-grid button:not(.other-month)").nth(13).click();
   await button(popup, "선택한 날 일정 보기").click();
@@ -634,8 +634,8 @@ test.describe("bookmark grid", () => {
   test("main dock jumps to pages and keeps the category in view when changing tabs", async ({ page },info) => {
     await crowdedBookmarks(page);
     await page.setViewportSize({ width: 360, height: 810 });
-    const groups = button(page, "카테고리 페이지 선택");
-    const links = button(page, "북마크 페이지 선택");
+    const groups = page.getByRole("button", { name: /^카테고리 페이지 선택 · / });
+    const links = page.getByRole("button", { name: /^북마크 페이지 선택 · / });
     const menu = page.locator(".page-menu");
     await groups.click();
     await button(menu,"3").hover();
@@ -1005,7 +1005,7 @@ test.describe("bookmark grid", () => {
     expect(calls).toEqual([]);
     await input.press("Enter");
     await button(page, "한글 테스트 좋아요").click();
-    await button(page, "한글 테스트 재생").click();
+    await page.getByRole("button", { name: /^재생 · 한글 테스트(?: · |$)/ }).click();
     const frame = page.locator(".yt-frame iframe");
     await expect(frame).toHaveAttribute("src", /embed\/abc123_-456\?/);
     await frame.evaluate((el) => (el.dataset.mounted = "yes"));
@@ -1055,7 +1055,7 @@ test.describe("bookmark grid", () => {
     await expect(frame).toHaveCount(0);
     await button(page, "음악 플레이어 확대").click();
     await button(page, "좋아요한 곡").click();
-    await expect(button(page, "한글 테스트 재생")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^재생 · 한글 테스트(?: · |$)/ })).toBeVisible();
   });
 
   test("an open app places its compact controls directly into bookmarks only once", async ({ page }) => {

@@ -90,7 +90,8 @@ export function Login({session,refresh,reason}: {session:Session; refresh:()=>vo
         <div className="login-header">
           <DockBrand/>
           <div className="login-options">
-          <button type="button" className="login-language" aria-label={english?"한국어로 전환":"Switch to English"} onClick={()=>{
+          <button type="button" className="login-language" lang={english?"ko":"en"}
+            aria-label={english?"한국어로 전환":"EN · Switch to English"} onClick={()=>{
             chooseEnglish(!english);
             try { localStorage.setItem(languageKey,english?"ko":"en"); } catch { /* In-memory choice */ }
           }}><Languages size={15}/>{english?"한":"EN"}</button>
