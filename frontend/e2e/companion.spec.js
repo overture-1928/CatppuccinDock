@@ -2423,8 +2423,12 @@ test("resume · wide music recommendation starts from the chosen song and keeps 
   }};window.onYouTubeIframeAPIReady();`}));
   await page.goto("/?app=music");
   const picks=page.locator(".dx-featured-next button");
-  await expect(picks.first()).toBeVisible();
-  const [second, third]=await picks.locator("span").allTextContents();
+  await expect(picks).toHaveCount(2);
+  const titles=picks.locator("span:not(.control-name)");
+  await expect(titles).toHaveCount(2);
+  const [second, third]=await titles.allTextContents();
+  await expect(picks.first()).toHaveAccessibleName("02 "+second+" 여기부터 모음 재생");
+  await expect(picks.last()).toHaveAccessibleName("03 "+third+" 여기부터 모음 재생");
   await picks.first().click();
   const playing=page.locator(".music[data-playing=true] .track-title");
   await expect(playing).toContainText(second);
