@@ -1923,8 +1923,21 @@ test("mobile widget swipes track the finger while taps still open details and ve
     await expect(panel.locator(".startpage-content[inert]")).toHaveCount(0);
     const moved = await heading.textContent();
     const pt = await start();
+    // A tap during momentum scrolling stops the scroll instead of opening the card.
+    const scroll = await trigger.evaluateHandle(el => ({
+      finished: new Promise(resolve => {
+        function onEnd(event) {
+          if (!event.target.contains(el)) return;
+          el.ownerDocument.removeEventListener("scrollend", onEnd, true);
+          resolve();
+        }
+        el.ownerDocument.addEventListener("scrollend", onEnd, true);
+      }),
+    }));
     for (const offset of [24, 48, 94, 116]) await touch("touchMove", pt.x, pt.y - offset);
     await touch("touchEnd");
+    await scroll.evaluate(state => state.finished);
+    await scroll.dispose();
     await expect(heading).toHaveText(moved);
     await expect(panel).not.toHaveAttribute("data-swiping", "next");
     await expect.poll(() => trigger.evaluate((el) => el.getBoundingClientRect().y)).toBeLessThan(pt.y - 82);

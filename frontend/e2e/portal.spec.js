@@ -240,14 +240,22 @@ test('account dashboard persists edits, drag, resize and duplication across book
 
   async function drag(selector, dx, dy) {
     const handle = cards.first().locator(selector);
-    // Wait for the returning tab to paint the handle at its final position.
+    // Refocusing the tab can refresh the board, temporarily disabling edits.
     await handle.hover();
+    await expect(button('서비스 현황 설정')).toBeEnabled();
+    const initial = await cards.first().boundingBox();
     const box = await handle.boundingBox();
     const x = box.x + box.width / 2, y = box.y + box.height / 2;
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x + dx, y + dy, { steps: 15 });
-    await page.mouse.up();
+    try {
+      await page.mouse.move(x + dx, y + dy, { steps: 15 });
+      // Release only after the grid has painted the new position or width.
+      const field = selector === '.widget-grip' ? 'x' : 'width';
+      await expect.poll(async () => (await cards.first().boundingBox())[field]).toBeGreaterThan(initial[field]);
+    } finally {
+      await page.mouse.up();
+    }
   }
   await drag('.react-resizable-handle-se', 104, 0);
   await expect.poll(async () => (await widgets())[0].layout.w).toBeGreaterThan(4);
