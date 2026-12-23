@@ -59,19 +59,21 @@ export function Highlights({recent,liked,pool,stats,added,start,artist}){
     const first = rows[0];
     return <div className="dx-featured">
       <div className="dx-featured-main">
-      <button className="dx-play-set" aria-label={title + " 모음 재생"} onClick={() => start(first, rows)}>
+      <button className="dx-play-set" onClick={() => start(first, rows)}>
         <Artwork tracks={rows}/>
-        <span><b>{title} · {rows.length}곡</b><strong title={first.title}>{first.title}</strong></span>
+        <span><b>{title} · {rows.length}곡</b>{" "}<strong title={first.title}>{first.title}</strong></span>
         <Play size={16} fill="currentColor"/>
+        <span className="control-name"> 모음 재생</span>
       </button>
       {first.artist && <button className="dx-featured-artist" onClick={() => artist(first.artist)}>{first.artist}</button>}
       </div>
       {rows.length > 1 && <div className="dx-featured-next">
         {rows.slice(1, 3).map((track, i) => (
-          <button key={track.id} aria-label={track.title + "부터 모음 재생"} onClick={() => start(track, rows)}>
-            <small>0{i+2}</small>
+          <button key={track.id} onClick={() => start(track, rows)}>
+            <small>0{i+2}</small>{" "}
             <span>{track.title}</span>
             <Play size={13}/>
+            <span className="control-name"> 여기부터 모음 재생</span>
           </button>
         ))}
       </div>}

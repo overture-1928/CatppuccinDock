@@ -240,14 +240,22 @@ test('account dashboard persists edits, drag, resize and duplication across book
 
   async function drag(selector, dx, dy) {
     const handle = cards.first().locator(selector);
-    // Wait for the returning tab to paint the handle at its final position.
+    // Refocusing the tab can refresh the board, temporarily disabling edits.
     await handle.hover();
+    await expect(button('서비스 현황 설정')).toBeEnabled();
+    const initial = await cards.first().boundingBox();
     const box = await handle.boundingBox();
     const x = box.x + box.width / 2, y = box.y + box.height / 2;
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x + dx, y + dy, { steps: 15 });
-    await page.mouse.up();
+    try {
+      await page.mouse.move(x + dx, y + dy, { steps: 15 });
+      // Release only after the grid has painted the new position or width.
+      const field = selector === '.widget-grip' ? 'x' : 'width';
+      await expect.poll(async () => (await cards.first().boundingBox())[field]).toBeGreaterThan(initial[field]);
+    } finally {
+      await page.mouse.up();
+    }
   }
   await drag('.react-resizable-handle-se', 104, 0);
   await expect.poll(async () => (await widgets())[0].layout.w).toBeGreaterThan(4);
@@ -1167,23 +1175,23 @@ test("service directory · filters, shortcuts, history and mobile layout", async
     await page.locator(".sidebar-bottom .theme-toggle").click();
   await page.screenshot({path:info.outputPath("directory-desktop.png")});
   await button("다음 페이지").click();
-  await expect(button("페이지 선택")).toHaveText(/^2 \/ /);
-  await button("확인 필요").click();
+  await expect(root.getByRole("button",{name:/^페이지 선택 · /})).toHaveText(/^2 \/ /);
+  await button(/^확인 필요 \d+$/).click();
   await expect(root.locator("[data-service]")).toHaveCount(1);
   await expect(root.locator(".directory-server")).toContainText("거실 서버");
-  await button("내 연결").click();
+  await button(/^내 연결 \d+$/).click();
   await search.fill("ㄱㅂ ㅈㅂ");
   await expect(root.locator(".directory-server")).toContainText("개발 장비");
-  await button("Grafana").click();
+  await button(/^Grafana (?!고정)/).click();
   await expect(page).toHaveURL(/section=grafana/);
   await page.goBack();
   await expect(search).toHaveValue("ㄱㅂ ㅈㅂ");
-  await expect(button("Grafana")).toBeFocused();
+  await expect(button(/^Grafana (?!고정)/)).toBeFocused();
   await button("필터 초기화").click();
   await root.getByLabel("서비스 분야").selectOption("서버 · 가상화");
   await search.fill("프록스목스");
   await button("내 Proxmox 고정").click();
-  await button("고정").click();
+  await button(/^고정 \d+$/).click();
   await expect(root.locator("[data-service]")).toHaveCount(1);
   await button("내 Proxmox 고정").click();
   await expect(root.locator("[data-service]")).toHaveCount(0);
@@ -1438,7 +1446,7 @@ test("connection workflow · edit, filter servers, place a widget in bookmarks a
     await page.goto("/admin/?section=integrations");
     await page.locator(".sidebar-bottom .theme-toggle").click();
     const directory=page.locator(".integration-browser");
-    await button(directory,"내 연결").click();
+    await button(directory,/^내 연결 \d+$/).click();
     await directory.getByLabel("서비스 및 서버 검색").fill("Jellyfin");
     await expect(directory.locator(".directory-server")).toHaveCount(3);
     await expect(directory.locator(".directory-add-widget")).toHaveCount(2);
@@ -1473,7 +1481,7 @@ test("connection workflow · edit, filter servers, place a widget in bookmarks a
     await expect(page).toHaveURL(new RegExp("anchor=connection-"+created[2]));
     await button(page,"서비스 목록").click();
     await button(directory,"필터 초기화").click();
-    await button(directory,"내 연결").click();
+    await button(directory,/^내 연결 \d+$/).click();
     await directory.getByRole("link",{name:"거실 미디어 위젯 추가"}).click();
     const dialog=page.locator("dialog.widget-editor");
     await expect(dialog.getByLabel("사용할 서버")).toHaveValue(created[1]);
@@ -1553,7 +1561,7 @@ test("page picker · preview, number entry, cancel and small screens", async ({p
   await page.context().addCookies(ownerCookies);
   await page.goto("/admin/?section=integrations");
   const root = page.locator(".integration-browser");
-  const jump = root.getByRole("button",{name:"페이지 선택", exact:true});
+  const jump = root.getByRole("button",{name:/^페이지 선택 · /});
   const menu = root.locator(".page-menu");
   const number = n => menu.getByRole("button",{name:String(n),exact:true});
   const tiles = root.locator(".directory-open strong");

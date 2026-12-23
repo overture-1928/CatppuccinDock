@@ -50,7 +50,7 @@ SOFTWARE.
 
 ========================================================================
 
-@tanstack/query-core 5.108.7
+@tanstack/query-core 5.108.9
 
 MIT License
 
@@ -76,7 +76,7 @@ SOFTWARE.
 
 ========================================================================
 
-@tanstack/react-query 5.108.7
+@tanstack/react-query 5.108.9
 
 MIT License
 
@@ -102,7 +102,7 @@ SOFTWARE.
 
 ========================================================================
 
-@types/react 19.3.3
+@types/react 19.3.4
 
 MIT License
 
@@ -478,7 +478,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-lucide-react 1.91.0
+lucide-react 1.94.0
 
 ISC License
 

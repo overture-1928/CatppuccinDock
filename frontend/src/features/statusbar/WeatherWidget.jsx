@@ -47,6 +47,11 @@ export default function WeatherWidget(props) {
       clearTimeout(runtime.timer);
     };
   }, []);
+  const temperature = ui.loading && !ui.weather
+    ? "조회 중…"
+    : ui.weather?.available
+      ? `${Math.round(ui.weather.temperature)}°${ui.weather.scale}`
+      : "조회 불가";
   return (
     <WidgetPanel
       label="날씨 정보"
@@ -54,7 +59,7 @@ export default function WeatherWidget(props) {
       className="weather-anchor"
       trigger={({ open, pinned, togglePin }) => (
         <button
-          aria-label="날씨 새로고침"
+          aria-label={`날씨 새로고침 · ${props.config.location} · ${temperature}`}
           aria-expanded={open}
           aria-haspopup="dialog"
           aria-busy={ui.loading}
@@ -68,11 +73,7 @@ export default function WeatherWidget(props) {
           <CloudSun size={16} />
           <span aria-live="polite">
             <span className="weather-city">{props.config.location}{" · "}</span>
-            {ui.loading && !ui.weather
-              ? "조회 중…"
-              : ui.weather?.available
-                ? `${Math.round(ui.weather.temperature)}°${ui.weather.scale}`
-                : "조회 불가"}
+            {temperature}
           </span>
           <RefreshCw
             size={13}

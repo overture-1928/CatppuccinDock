@@ -38,6 +38,9 @@ def prepare(tag, repository, output):
         '@@IMAGE_PREFIX@@': image_prefix, '@@ASSET@@': asset,
     }
     notes = (ROOT/'.github/release-notes.md').read_text(encoding='utf-8')
+    highlights = ROOT/'.github/releases'/(tag+'.md')
+    if highlights.is_file():
+        notes = highlights.read_text(encoding='utf-8').strip()+'\n\n'+notes
     for key, value in replacements.items():
         notes = notes.replace(key, value)
     files = {name: (ROOT/name).read_bytes() for name in BUNDLE_FILES}
@@ -65,9 +68,11 @@ def prepare(tag, repository, output):
             entry.mode = 0o644
             entry.size = len(content)
             archive.addfile(entry, io.BytesIO(content))
-    attachments = [asset, 'docker-compose.yml', '.env.example']
-    for name in attachments[1:]:
-        (output/name).write_bytes(files[name])
+    # GitHub normalizes leading dots in asset names. Keep the archive's
+    # conventional .env.example while hashing the exact public download name.
+    attachments = [asset, 'docker-compose.yml', 'default.env.example']
+    (output/'docker-compose.yml').write_bytes(files['docker-compose.yml'])
+    (output/'default.env.example').write_bytes(files['.env.example'])
     checksums = [hashlib.sha256((output/name).read_bytes()).hexdigest()+'  '+name for name in attachments]
     (output/'SHA256SUMS').write_text('\n'.join(checksums)+'\n')
     return attachments+['SHA256SUMS']

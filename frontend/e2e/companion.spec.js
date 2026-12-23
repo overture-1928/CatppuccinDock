@@ -771,7 +771,7 @@ test("studio playback respects per-song volume, sleep, explicit resume and liste
     await page.getByText(/감상 통계 ·/).click();
     await page.getByLabel("이 기기에서 감상 시간 기록").check();
     await button(page,"홈").click();
-    await button(page,track.title+" 재생").first().click();
+    await page.getByRole("button",{name:"재생 · "+track.title}).first().click();
     await expect(page.locator(".yt-frame iframe")).toHaveAttribute("src",/start=7$/);
     await expect.poll(()=>page.evaluate(()=>globalThis.testPlayer?.volume)).toBe(56);
     await page.evaluate(()=>globalThis.testPlayer.events.onStateChange({data:0}));
@@ -1118,7 +1118,7 @@ test("connections · query all registered music sources and restore temporary qu
   await page.goto("/?app=music");
   const input=page.getByLabel("YouTube 음악 검색",{exact:true});
   await input.fill("music");await input.press("Enter");
-  for(const name of ["audio/jellyfin","koel/koel"])await expect(button(page,name+" 재생")).toBeVisible();
+  for(const name of ["audio/jellyfin","koel/koel"])await expect(page.getByRole("button",{name:"재생 · "+name})).toBeVisible();
   await button(page,"보관함").click();
   await button(page,"임시로 듣기").click();
   await button(page,"임시 재생 종료 · 기존 대기열로").click();
@@ -1229,7 +1229,7 @@ test("connections · end of temporary playlist restores the earlier song and off
     }};
   });
   await page.goto("/?app=music");
-  await button(page,one.title+" 재생").first().click();
+  await page.getByRole("button",{name:"재생 · "+one.title}).first().click();
   const frame=page.locator(".yt-frame iframe");
   await expect(frame).toHaveAttribute("src",/ABCDEFGHIJK/);
   await button(page,"보관함").click();
@@ -1403,7 +1403,7 @@ test("canvas · paused song stays paused after temporary playback and recovers t
     }};
   });
   await page.goto("/?app=music");
-  await button(page,first.title+" 재생").first().click();
+  await page.getByRole("button",{name:"재생 · "+first.title}).first().click();
   const frame=page.locator(".yt-frame iframe");
   await expect(page.locator(".music[data-playing=true]")).toBeVisible();
   await page.evaluate(()=>globalThis.currentYT.pauseVideo());
@@ -1421,7 +1421,7 @@ test("canvas · paused song stays paused after temporary playback and recovers t
   await expect(page.getByText("임시 재생 전 대기열을 복원했습니다.")).toBeVisible();
   await expect(frame).toHaveCount(0);
   await page.getByRole("navigation",{name:"내 음악"}).getByRole("button",{name:/^대기열/}).click();
-  await expect(button(page,first.title+" 재생").first()).toBeVisible();
+  await expect(page.getByRole("button",{name:"재생 · "+first.title}).first()).toBeVisible();
 });
 test("canvas · retry intermittent settings writes and recover a failed draft",async({page})=>{
   await withSettings(page,async()=>{
@@ -1764,7 +1764,7 @@ test("flow · time-limited playback looks up lengths on demand and stops after t
     }};
   });
   await page.goto("/?app=music");
-  await button(page,first.title+" 재생").first().click();
+  await page.getByRole("button",{name:"재생 · "+first.title}).first().click();
   const frame=page.locator(".yt-frame iframe");
   await expect(page.locator(".music[data-playing=true]")).toBeVisible();
   await button(page,"보관함").click();
@@ -1975,7 +1975,7 @@ test("iteration · launcher keyboard navigation crosses a page and wraps without
   await expect(dialog.locator("#launch-44")).toBeInViewport();
   await search.press("ArrowDown");
   await expect(dialog.locator("#launch-0")).toBeInViewport();
-  await button(dialog,"검색 결과 페이지 선택").click();
+  await dialog.getByRole("button",{name:/^검색 결과 페이지 선택 · /}).click();
   const picker=dialog.locator(".page-menu");
   await expect(picker).toBeInViewport({ratio:1});
   await button(picker,"2").click();
@@ -2423,8 +2423,12 @@ test("resume · wide music recommendation starts from the chosen song and keeps 
   }};window.onYouTubeIframeAPIReady();`}));
   await page.goto("/?app=music");
   const picks=page.locator(".dx-featured-next button");
-  await expect(picks.first()).toBeVisible();
-  const [second, third]=await picks.locator("span").allTextContents();
+  await expect(picks).toHaveCount(2);
+  const titles=picks.locator("span:not(.control-name)");
+  await expect(titles).toHaveCount(2);
+  const [second, third]=await titles.allTextContents();
+  await expect(picks.first()).toHaveAccessibleName("02 "+second+" 여기부터 모음 재생");
+  await expect(picks.last()).toHaveAccessibleName("03 "+third+" 여기부터 모음 재생");
   await picks.first().click();
   const playing=page.locator(".music[data-playing=true] .track-title");
   await expect(playing).toContainText(second);
@@ -6451,7 +6455,7 @@ test("review surfaces · searchable year list stays inside a small calendar and 
   await page.setViewportSize({width:360,height:690});
   await page.emulateMedia({colorScheme:"dark",reducedMotion:"reduce"});
   await page.goto("/");
-  await button(page,"시계 · 달력 열기").click();
+  await page.getByRole("button",{name:/^시계 · 달력 열기 · /}).click();
   const calendar=page.getByRole("dialog",{name:"달력",exact:true});
   const year=calendar.getByRole("combobox",{name:"달력 연도"});
   await expect(calendar.getByRole("option")).toHaveCount(0);
@@ -7750,11 +7754,11 @@ test.describe("footer review · personal and shared controls",()=>{
     await button(layout,"일반 사용자").click();
     await expect(sample).not.toContainText("응답 시간");
     await expect(sample).toContainText("외부 서비스");
-    await button(layout,"날씨 배치 편집").click();
+    await layout.getByRole("button",{name:/^날씨 \d+ · 배치 편집$/}).click();
     const grip=button(layout,"날씨 기본 순서 변경 · 위아래 방향키");
     await expect(grip).toBeFocused();
     await grip.press("Home");
-    await expect(sample.locator("button").first()).toHaveAttribute("aria-label","날씨 배치 편집");
+    await expect(sample.locator("button").first()).toHaveAccessibleName("날씨 1 · 배치 편집");
     await layout.getByLabel("날씨 표시",{exact:true}).uncheck();
     await button(page,"응답 시간 위젯 지금 확인").click();
     await expect(page.locator(".metric-row").first()).toContainText("78ms");
@@ -7769,7 +7773,7 @@ test.describe("footer review · personal and shared controls",()=>{
     await expect(layout.locator(".footer-sort article")).toHaveCount(26);
     expect(created).toMatchObject({enabled:false,audience:"admin",token:null,unit:"ms"});
     await button(layout,"기본 배치 실행 취소").click();
-    await expect(sample.locator("button").first()).toHaveAttribute("aria-label","날씨 배치 편집");
+    await expect(sample.locator("button").first()).toHaveAccessibleName("날씨 1 · 배치 편집");
     await button(layout,"기본 배치 다시 실행").click();
     await button(layout,"하단바 구성 저장").click();
     // The save button is also disabled during the preflight GET, before the PUT.
@@ -7786,7 +7790,7 @@ test.describe("footer review · personal and shared controls",()=>{
       return r.fulfill({json:config});
     });
     await page.goto("/admin/?section=footer");
-    await button(page,"날씨 배치 편집").click();
+    await page.getByRole("button",{name:/^날씨 \d+ · 배치 편집$/}).click();
     const layout=page.locator(".footer-layout");
     await layout.getByLabel("날씨 표시",{exact:true}).uncheck();
     config={...config,hidden:["clock"]};
@@ -7825,7 +7829,7 @@ test.describe("footer review · personal and shared controls",()=>{
 test("footer review · leap days and the visible date follow a single keyboard stop",async({page})=>{
   await page.setViewportSize({width:320,height:640});
   await page.goto("/");
-  const trigger=button(page,"시계 · 달력 열기");
+  const trigger=page.getByRole("button",{name:/^시계 · 달력 열기 · /});
   await trigger.click();
   const panel=page.getByRole("dialog",{name:"달력",exact:true});
   await panel.getByRole("combobox",{name:"달력 연도"}).click();

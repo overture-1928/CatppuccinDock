@@ -53,7 +53,7 @@ Assets의 `@@ASSET@@`에도 Compose·환경변수 예시·이 안내(`DEPLOY.md`
 mkdir -p ~/catppuccindock && cd ~/catppuccindock
 umask 077
 wget -O docker-compose.yml https://github.com/@@REPOSITORY@@/releases/download/@@TAG@@/docker-compose.yml
-test -f .env || wget -O .env https://github.com/@@REPOSITORY@@/releases/download/@@TAG@@/.env.example
+test -f .env || wget -O .env https://github.com/@@REPOSITORY@@/releases/download/@@TAG@@/default.env.example
 chmod 600 .env
 ${EDITOR:-vi} .env
 ```

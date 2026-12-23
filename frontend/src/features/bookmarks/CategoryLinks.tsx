@@ -337,7 +337,7 @@ export function CategoryLinks({
             className="category-more"
             aria-controls={id}
             aria-expanded={expanded}
-            aria-label={name + (expanded ? " 접기" : " 더보기 " + hidden + "개")}
+            aria-label={name + " " + (expanded ? tr("접기") : tr("더보기") + " +" + hidden)}
             onPointerEnter={(e) => {
               if (!onFold || expanded || e.pointerType !== "mouse") return;
               cancel();

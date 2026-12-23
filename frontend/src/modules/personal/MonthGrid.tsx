@@ -106,7 +106,7 @@ export function MonthGrid({ owner, today, date }: { owner: string; today: TodayS
             disabled={key.startsWith("+") || key.startsWith("0000")}
             onClick={() => today.selectDate(key)}
           >
-            {day}
+            {String(day).padStart(2, "0")}
             <span>
               {!!events.length && <i />}
               {!!tasks.length && <i className="task-marker" />}

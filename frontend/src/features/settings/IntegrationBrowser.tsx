@@ -101,7 +101,7 @@ export function IntegrationBrowser({sections, pins, owner, state, change, select
     </div>
     <div className="directory-scopes" role="group" aria-label={tr("연결 필터")}>
       {counts.map(([id,label,count])=><button key={id} aria-pressed={scope===id}
-        aria-label={tr(label)} onClick={()=>filter({scope:id,status:""})}>{tr(label)}<span>{count}</span></button>)}
+        onClick={()=>filter({scope:id,status:""})}>{tr(label)}{" "}<span>{count}</span></button>)}
     </div>
     {list.isError && <div role="alert" className="form-error">{tr("내 연결 정보를 불러오지 못했습니다.")}
       <button onClick={()=>list.refetch()}>{tr("다시 시도")}</button></div>}
@@ -122,7 +122,7 @@ export function IntegrationBrowser({sections, pins, owner, state, change, select
         const status=chosen?.state ?? "none";
         return <article key={id} data-state={rows.length?status:"none"}
           style={{"--category-tone":"var(--"+category.tone+",var(--accent))"} as CSSProperties}>
-          <button className="directory-open" aria-label={name} data-service={id} onClick={()=>visit(id)}>
+          <button className="directory-open" data-service={id} onClick={()=>visit(id)}>
             <span className="directory-badge"><Icon size={21}/></span>
             <span><strong title={name}>{name}</strong><small>{tr(category.name)}</small></span>
           </button>

@@ -1,4 +1,4 @@
-FROM python:3.12-alpine3.24 AS base
+FROM python:3.15-alpine3.24 AS base
 RUN apk --no-cache upgrade && apk add --no-cache 'brotli-libs>=1.2.1-r0' \
     cairo libjpeg-turbo zlib freetype libwebp libwebpdemux libwebpmux
 
@@ -27,6 +27,10 @@ RUN apk add --no-cache ffmpeg poppler-utils tesseract-ocr tesseract-ocr-data-eng
     && mkdir -p /var/log/catppuccindock \
     && chown 10001:10001 /var/log/catppuccindock && chmod 750 /var/log/catppuccindock
 COPY --from=dependencies /venv /venv
+# The runtime does not install packages. Remove both installers and their
+# vendored libraries after the build stage has verified the locked wheels.
+RUN /venv/bin/python -m pip uninstall -y pip \
+    && /usr/local/bin/python -m pip uninstall -y pip
 COPY --chmod=644 requirements.txt .
 COPY --chmod=644 patches/pillow-13.0.0-imagemath.patch /usr/local/share/doc/dock/
 
@@ -36,7 +40,8 @@ COPY app/ ./app/
 RUN find app -type d -exec chmod 755 {} + && find app -type f -exec chmod 644 {} +
 EXPOSE 8000
 USER 10001:10001
-RUN cd /venv/lib/python3.12/site-packages && sha256sum -c /venv/imagemath.sha256 \
+RUN cd "$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')" && sha256sum -c /venv/imagemath.sha256 \
+    && python -c "import importlib.util; assert importlib.util.find_spec('pip') is None" \
     && python -c "import psycopg, cairosvg; from PIL import _imagingmath" \
     && cd /app && python -c "from app.modules.hub.content.reader import recognize"
 

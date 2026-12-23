@@ -64,9 +64,10 @@ export function FooterLayout({ui,save,refresh}) {
     <div className="footer-sample" aria-label={tr("표시 순서")}>
       {visible.map((key,i)=>{
         const Icon=builtins[key]?.[1] || Activity;
-        return <button key={key} type="button" aria-label={label(key)+" "+tr("배치 편집")} title={label(key)}
-          onClick={()=>reveal(key)}><Icon size={15}/><span>{label(key)}</span>
-          <small>{i+1}</small></button>;
+        return <button key={key} type="button" title={label(key)} onClick={()=>reveal(key)}>
+          <Icon size={15}/><span>{label(key)}</span>{" "}<small>{i+1}</small>
+          <span className="control-name"> · {tr("배치 편집")}</span>
+        </button>;
       })}
     </div>
     <p className="settings-description">{tr("개인 설정 전의 기본 배치입니다. 미리보기에서 항목을 누르면 해당 위치로 이동합니다.")}</p>

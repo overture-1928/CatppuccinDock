@@ -52,15 +52,26 @@ class ReleaseAssetsTests(unittest.TestCase):
         self.assertNotIn('@@', notes)
         self.assertIn('ghcr.io/example/portal-frontend:1.2.3', notes)
         self.assertIn('ghcr.io/example/portal-backend:1.2.3', notes)
-        self.assertIn('/Example/Portal/releases/download/v1.2.3/', notes)
+        self.assertIn('/Example/Portal/releases/download/v1.2.3/default.env.example', notes)
+        self.assertEqual((self.output/'default.env.example').read_text(), environment)
         self.assertIn('docker compose up -d', notes)
         self.assertIn('infisical sm run', notes)
         self.assertIn('docker compose --env-file /dev/null up -d', notes)
         self.assertNotIn('init-env.sh', notes)
         self.assertEqual(set(path.name for path in self.output.iterdir()), {
-            'release-notes.md', 'docker-compose.yml', '.env.example',
+            'release-notes.md', 'docker-compose.yml', 'default.env.example',
             'CatppuccinDock-v1.2.3-deploy.tar.gz', 'SHA256SUMS',
         })
+
+    def test_highlights_are_specific_to_one_version(self):
+        directory = self.root/'.github/releases'
+        directory.mkdir()
+        (directory/'v1.2.3.md').write_text('Highlights for @@TAG@@')
+        release.prepare('v1.2.3', 'Example/Portal', self.output)
+        self.assertTrue((self.output/'release-notes.md').read_text().startswith('Highlights for v1.2.3'))
+        other = self.output.parent/'next'
+        release.prepare('v1.2.4', 'Example/Portal', other)
+        self.assertNotIn('Highlights for', (other/'release-notes.md').read_text())
 
     def test_bundle_is_reproducible(self):
         other = self.output.parent/'replica'
@@ -100,7 +111,7 @@ class ReleaseAssetsTests(unittest.TestCase):
 
     def test_prerelease_build_metadata_does_not_make_an_invalid_image_tag(self):
         release.prepare('v1.1.0-rc.1+build.2', 'Example/Portal', self.output)
-        environment = (self.output/'.env.example').read_text()
+        environment = (self.output/'default.env.example').read_text()
         self.assertIn('IMAGE_TAG=1.1.0-rc.1\n', environment)
 
 

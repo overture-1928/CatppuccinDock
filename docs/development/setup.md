@@ -8,7 +8,7 @@
 sh scripts/init-env.sh
 docker compose -f docker-compose.yml -f compose.build.yml up -d database
 cd backend
-python3.12 -m venv .venv
+python3.15 -m venv .venv
 source .venv/bin/activate
 sh install-dependencies.sh
 uvicorn app.main:app --reload --port 8001 --env-file ../.env

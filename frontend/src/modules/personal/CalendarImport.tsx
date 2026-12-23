@@ -37,7 +37,7 @@ export function CalendarImport(props: Props) {
         type="button"
         className="import-calendar"
         disabled={props.saving || props.today?.write.isPending || props.today?.pending}
-        aria-label={label}
+        aria-label={props.events ? "캘린더 일정 · .ics 가져오기" : label}
         title={label}
         onClick={() => {
           props.today?.write.reset();

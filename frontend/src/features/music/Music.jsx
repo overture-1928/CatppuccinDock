@@ -1224,8 +1224,10 @@ export default function Music({ owner, compact, suspended, widget, limited, size
               </div>
             )}
             <WindowRows className="music-list" key={section + genre + term} rows={list}>
-              {(t, n) => (
-                <div className="music-row" key={t.id} data-current={t.id === track?.id}
+              {(t, n) => {
+                const description = hint(t);
+                const action = playing && track?.id === t.id ? "일시정지" : "재생";
+                return <div className="music-row" key={t.id} data-current={t.id === track?.id}
                  draggable={section==="재생목록"&&!filterQueue}
                  onDragStart={e=>{dragSong.current=t.id;e.dataTransfer.effectAllowed="move"}}
                  onDragOver={e=>{if(dragSong.current)e.preventDefault()}}
@@ -1235,12 +1237,12 @@ export default function Music({ owner, compact, suspended, widget, limited, size
                     className="track-open"
                     aria-current={t.id === track?.id || undefined}
                     title={t.title + " · " + t.artist}
-                    aria-label={t.title + (playing && track?.id === t.id ? " 일시정지" : " 재생")}
                     onClick={() => {
                       if (active?.id === t.id) togglePlayback();
                       else start(t, section === "재생목록" ? queue : !queue.length ? list : [t, ...queue]);
                     }}
                   >
+                    <span className="control-name">{action} · </span>
                     <span className="track-art">
                       <Cover covers={shelf.data?.covers} track={t} />
                       <span className="track-play">
@@ -1248,8 +1250,8 @@ export default function Music({ owner, compact, suspended, widget, limited, size
                       </span>
                     </span>
                     <span className="track-copy">
-                      <strong>{t.title}</strong>
-                      <small title={hint(t)}>{hint(t)}</small>
+                      <strong>{t.title}</strong>{" "}
+                      <small title={description}>{description}</small>
                     </span>
                   </button>
                   {!t.file && (
@@ -1280,8 +1282,8 @@ export default function Music({ owner, compact, suspended, widget, limited, size
                         : ["재생목록에 추가", ListPlus, () => enque([...queue, t])],
                     ]}
                   />
-                </div>
-              )}
+                </div>;
+              }}
             </WindowRows>
             {section!=="내 목록"&&!list.length && !remote.isFetching && (
               <div className="music-empty">

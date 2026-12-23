@@ -138,7 +138,7 @@ docker compose -f docker-compose.yml -f compose.build.yml up --build -d --wait
 
 ### 이미지 빌드 및 의존성 검사
 
-프론트 빌드는 Node.js 26.12.1과 Alpine 3.24를 사용하며 운영 이미지는 nginx로 정적 파일을 제공한다. CI의 프론트 검사에는 Node.js 22.23.4 이상의 22 계열을 사용한다. 백엔드는 Python 3.12와 Alpine 3.24를 사용한다. 두 런타임은 `brotli-libs` 1.2.1-r0 이상을 요구한다. 프론트 런타임은 `curl` 8.23.0-r0 이상과 `busybox` 1.37.0-r35 이상도 확인한다.
+프론트 빌드는 Node.js 26.15.1과 Alpine 3.24를 사용하며 운영 이미지는 nginx로 정적 파일을 제공한다. CI의 프론트 검사에는 Node.js 22.23.4 이상의 22 계열을 사용한다. 백엔드는 Python 3.15와 Alpine 3.24를 사용한다. 두 런타임은 `brotli-libs` 1.2.1-r0 이상을 요구한다. 프론트 런타임은 `curl` 8.23.0-r0 이상과 `busybox` 1.37.0-r35 이상도 확인한다.
 
 서버의 Pillow 소스 검증과 임시 수정 절차는 [배포 승인 기록](../release/release-review.md)을 참조한다.
 
@@ -219,7 +219,7 @@ Trivy는 공식 바이너리의 버전·SHA256을 고정하며 AMD64·ARM64 이�
 
 릴리즈에는 [.github/release-notes.md](../../.github/release-notes.md)의 빠른 설치·직접 설정·Infisical 배포·업데이트 안내와 자동 변경 내역이 들어갑니다. 병합 PR·기여자·전체 비교 링크는 GitHub가 생성합니다. [자동 릴리즈 노트](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes)
 
-Assets에는 `docker-compose.yml`, `.env.example`, 두 파일과 `DEPLOY.md`, `deploy/compose/compose.replicas.yml`, 운영 문서 및 라이선스 등을 묶은 `CatppuccinDock-v1.0.0-deploy.tar.gz`, 체크섬 `SHA256SUMS`가 첨부됩니다. 환경변수 예시는 해당 릴리즈 이미지에 고정되어 있으며 실제 키나 운영 데이터는 포함하지 않습니다.
+Assets에서 `docker-compose.yml`, `default.env.example`, 배포 압축본과 `SHA256SUMS`를 내려받습니다. 같은 폴더에서 `sha256sum -c SHA256SUMS`로 세 파일을 확인할 수 있습니다. 압축본에는 환경변수 예시가 `.env.example`로 들어 있으며 Compose 파일, `DEPLOY.md`, 복제 구성, 운영 문서와 라이선스도 포함합니다. 환경변수 예시는 해당 릴리즈 이미지에 고정되어 있으며 실제 키나 운영 데이터는 포함하지 않습니다.
 
 같은 태그의 릴리즈가 이미 있으면 재실행해도 본문을 덮어쓰지 않습니다. `v1.1.0-rc.1`은 사전 릴리즈로 표시하며 Latest로 지정하지 않습니다. 두 이미지 게시가 하나라도 실패하면 릴리즈를 만들지 않습니다.
 
