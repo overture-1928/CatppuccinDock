@@ -150,7 +150,13 @@ jobs:
           docker run -d --name dock-db-ci --network dock-postgres-ci \
             -e POSTGRES_PASSWORD postgres:17-alpine
           for attempt in {1..30}; do
-            if docker exec dock-db-ci pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            if docker exec dock-db-ci pg_isready -h 127.0.0.1 -U postgres; then
+              break
+            fi
+            if (( attempt == 30 )); then
+              echo "PostgreSQL did not become ready after 30 attempts" >&2
+              exit 1
+            fi
             sleep 1
           done
           export DOCK_TEST_POSTGRES_URL="postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@dock-db-ci/postgres"

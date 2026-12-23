@@ -30,17 +30,20 @@ COPY --from=dependencies /venv /venv
 COPY --chmod=644 requirements.txt .
 COPY --chmod=644 patches/pillow-13.0.0-imagemath.patch /usr/local/share/doc/dock/
 
-# Restore non-root read access even after extracting a source archive under umask 077.
-COPY --chmod=u=rwX,go=rX app/ ./app/
+# Normalize directories separately so non-root imports work with different
+# BuildKit versions and with sources extracted under umask 077.
+COPY app/ ./app/
+RUN find app -type d -exec chmod 755 {} + && find app -type f -exec chmod 644 {} +
 EXPOSE 8000
 USER 10001:10001
 RUN cd /venv/lib/python3.12/site-packages && sha256sum -c /venv/imagemath.sha256 \
-    && python -c "import psycopg, cairosvg; from PIL import _imagingmath"
+    && python -c "import psycopg, cairosvg; from PIL import _imagingmath" \
+    && cd /app && python -c "from app.modules.hub.content.reader import recognize"
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
 
 FROM runtime AS test
-COPY --chmod=u=rwX,go=rX tests ./tests
+COPY --chmod=755 tests ./tests
 ENV DATABASE_URL=sqlite:////tmp/catppuccindock-test.db
 CMD ["python", "-m", "unittest", "discover", "-s", "tests", "-v"]
 

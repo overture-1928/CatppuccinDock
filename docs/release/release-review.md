@@ -21,6 +21,8 @@
 
 ## 이미지 처리 라이브러리 확인
 
+CI에서 `python scripts/audit_backend.py`를 실행하면 전체 잠금 파일을 감사한다. Pillow 13.0.0의 CVE-2026-137940 한 건만 보고되고 공식 수정 버전이 없을 때만 설치 스크립트로 원본 해시와 패치 적용 후 해시를 검증한다. 검증 실패, 검사 누락, 추가 취약점 또는 공식 수정 버전이 있으면 검사가 실패한다.
+
 Pillow 13.0.0의 [보안 공지](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)와 [공식 수정](https://github.com/python-pillow/Pillow/commit/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08)을 대조한다. 서버 Dockerfile은 소스 배포본의 해시를 확인하고 C 수정 부분만 적용한다. 수정한 소스 해시를 검사하고 다시 만든 휠을 런타임에 설치한다. 다음 검사는 설치 모듈이 빌드 시점과 동일한지 확인한다.
 
 ```sh

@@ -1,11 +1,9 @@
 """Adapters shared by service widgets and the owner's interactive views."""
 
-import hashlib
 import ipaddress
-import secrets
 import time
 from datetime import date, timedelta
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import quote, unquote, urlencode, urlsplit
 
 from app.integrations.transport import ServiceError
 from app.services.monitoring import safe_addresses, secure_tls_context
@@ -103,17 +101,21 @@ def redis(c, scope):
 
 
 def subsonic(c, user, action, **params):
-    salt = secrets.token_hex(12)
-    token = hashlib.md5((c.secret + salt).encode(), usedforsecurity=False).hexdigest()
-    query = dict(
-        u=user, t=token, s=salt, v="1.16.1", c="CatppuccinDock", f="json", **params
+    # OpenSubsonic accepts form POST. Never put credentials in the request URL.
+    if c.url.scheme != "https":
+        raise ServiceError("Navidrome의 HTTPS 주소를 설정하세요.")
+    auth = {"u": user, "p": c.secret} if user else {"apiKey": c.secret}
+    form = dict(v="1.16.1", c="CatppuccinDock", f="json", **params, **auth)
+    request = dict(
+        method="POST", body=urlencode(form).encode("ascii"),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
     )
     path = "/rest/" + action + ".view"
     if action == "stream":
         return c.exchange(
-            path, query=query, mode="bytes", cap=32 * 1024**2, accept="audio/*"
+            path, **request, mode="bytes", cap=32 * 1024**2, accept="audio/*"
         )
-    data = c.get(path, query=query)["subsonic-response"]
+    data = c.exchange(path, **request)["subsonic-response"]
     if data.get("status") != "ok":
         raise ServiceError("Navidrome 계정과 Subsonic API 권한을 확인하세요.")
     return data

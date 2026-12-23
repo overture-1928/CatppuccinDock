@@ -39,20 +39,23 @@ class Plan(Strict):
     digest: str = Field("", max_length=64)
 
 
-class Loader(yaml.SafeLoader):
-    def construct_mapping(self, node, deep=False):
-        pairs = self.construct_pairs(node, deep)
-        if any(not isinstance(k, str) for k, _ in pairs) or len(dict(pairs)) != len(
-            pairs
-        ):
-            raise ValueError()
-        return dict(pairs)
+def _check_keys(node):
+    if isinstance(node, yaml.MappingNode):
+        seen = set()
+        for key, value in node.value:
+            if not isinstance(key, yaml.ScalarNode) or key.tag != "tag:yaml.org,2002:str" or key.value in seen:
+                raise ValueError()
+            seen.add(key.value)
+            _check_keys(value)
+    elif isinstance(node, yaml.SequenceNode):
+        for child in node.value:
+            _check_keys(child)
 
 
 def load_safe(raw):
     depth = 0
     try:
-        for i, e in enumerate(yaml.parse(raw, Loader=Loader)):
+        for i, e in enumerate(yaml.parse(raw, Loader=yaml.SafeLoader)):
             if isinstance(e, yaml.events.CollectionStartEvent):
                 depth += 1
             if isinstance(e, yaml.events.CollectionEndEvent):
@@ -64,7 +67,9 @@ def load_safe(raw):
                 or getattr(e, "tag", None)
             ):
                 raise ValueError()
-        return yaml.load(raw, Loader=Loader)
+        # Check duplicate keys before safe_load converts mappings to dicts.
+        _check_keys(yaml.compose(raw, Loader=yaml.SafeLoader))
+        return yaml.safe_load(raw)
     except (yaml.YAMLError,ValueError,TypeError,OverflowError,RecursionError):
         raise HTTPException(422,"YAML 구조와 중복 키를 확인하세요.") from None
 

@@ -310,7 +310,7 @@ PATTERNS = {
     "linkwarden":r"[1-9]\d{0,11}",
     "vikunja":r"[1-9]\d{0,11}",
 
-    "navidrome": r"[^:\x00-\x1f]+",
+    "navidrome": r"[^:\x00-\x1f]*",
     "minio": r"[\w+.=-]{1,128}/[\w-]{1,45}(?:/[a-z0-9][a-z0-9.-]{1,61}[a-z0-9])?",
     "redis": r"[\w.@-]{1,100}",
     "postgresql": r"[\w.@-]{1,63}/[\w.-]{1,63}",
@@ -381,7 +381,7 @@ class Source(Connection):
             raise ValueError("invalid database endpoint")
         if self.provider not in OPTIONAL and self.bearer:
             raise ValueError("invalid authorization")
-        if (self.provider == "certificate" or (self.provider == "truenas" and self.scope == "rpc")) and self.base_url.scheme != "https":
+        if (self.provider in {"certificate", "navidrome"} or (self.provider == "truenas" and self.scope == "rpc")) and self.base_url.scheme != "https":
             raise ValueError("TLS required")
         return self
 

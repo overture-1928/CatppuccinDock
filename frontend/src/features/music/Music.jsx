@@ -226,9 +226,27 @@ function LocalAudio({ auto,offset,track, controls, onPlay, onEnd, onError, volum
   useLayoutEffect(()=>{errorRef.current=onError},[onError]);
   useEffect(() => {
     const audio = ref.current;
-    const url = jelly(track.id)?appUrl("api/hub/desk/"+(track.id.startsWith("koel:")?"library/koel/":"audio/")+track.id.split(":").slice(1).join("/")):URL.createObjectURL(track.file);
+    let localUrl;
+    if (jelly(track.id)) {
+      const [source, server, song] = track.id.split(":");
+      const route = source === "koel" ? "library/koel/" : "audio/";
+      audio.src = appUrl("api/hub/desk/" + route + encodeURIComponent(server) + "/" + encodeURIComponent(song));
+    } else {
+      const file = track.file;
+      if (!(file instanceof File) || (file.type && !file.type.startsWith("audio/"))) {
+        errorRef.current("오디오 파일을 선택하세요.");
+        return;
+      }
+      localUrl = URL.createObjectURL(file);
+      const source = new URL(localUrl);
+      if (source.protocol !== "blob:" || source.origin !== window.location.origin) {
+        URL.revokeObjectURL(localUrl);
+        errorRef.current("이 페이지에서 만든 오디오만 재생할 수 있습니다.");
+        return;
+      }
+      audio.src = "blob:" + source.pathname;
+    }
     audio.volume=requested.current;
-    audio.src = url;
     controls.current = {
       play: () => audio.play().catch(() => errorRef.current("오디오에서 재생 버튼을 눌러주세요.")),
       pause: () => audio.pause(),
@@ -247,7 +265,7 @@ function LocalAudio({ auto,offset,track, controls, onPlay, onEnd, onError, volum
     return () => {
       audio.pause();
       controls.current = null;
-      if(track.file) URL.revokeObjectURL(url);
+      if(localUrl) URL.revokeObjectURL(localUrl);
     };
   }, [track.file, track.id, controls]);
   return (

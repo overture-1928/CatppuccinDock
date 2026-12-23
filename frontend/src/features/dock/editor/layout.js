@@ -1,3 +1,5 @@
+import { SaxesParser } from "saxes";
+
 /** @typedef {{width:number,height:number,pages:string[],palette:string|null,parts:object[]}} FreeLayout */
 export const id = () => crypto.randomUUID();
 export const paints = [
@@ -189,16 +191,28 @@ export function extract(text, mode) {
   }
   if (mode === "XML") {
     if (/<!doctype|<!entity/i.test(text)) throw Error("외부 선언 없는 XML을 사용하세요.");
-    const root = new DOMParser().parseFromString(text, "application/xml");
-    if (root.querySelector("parsererror")) throw Error("XML 구문을 확인하세요.");
-    function xml(node, k, depth) {
-      if (depth > 18) throw Error("XML이 너무 깊습니다.");
-      const path = k + "/" + node.tagName;
-      for (const a of node.attributes) push(path + "/@" + a.name, a.value);
-      if (!node.children.length) push(path, node.textContent);
-      else for (const child of node.children) xml(child, path, depth + 1);
+    const parser = new SaxesParser();
+    const stack = [];
+    parser.on("error", () => { throw Error("XML 구문을 확인하세요."); });
+    parser.on("doctype", () => { throw Error("외부 선언 없는 XML을 사용하세요."); });
+    parser.on("opentag", ({ name, attributes }) => {
+      if (stack.length > 18) throw Error("XML이 너무 깊습니다.");
+      const parent = stack.at(-1);
+      if (parent) parent.leaf = false;
+      const path = (parent?.path || "") + "/" + name;
+      for (const [key, value] of Object.entries(attributes)) push(path + "/@" + key, value);
+      stack.push({ path, leaf: true, value: "" });
+    });
+    function append(chunk) {
+      if (stack.length) stack.at(-1).value += chunk;
     }
-    xml(root.documentElement, "", 0);
+    parser.on("text", append);
+    parser.on("cdata", append);
+    parser.on("closetag", () => {
+      const node = stack.pop();
+      if (node.leaf) push(node.path, node.value);
+    });
+    parser.write(text).close();
   } else visit(mode === "CSV" ? csv(text.trim()) : JSON.parse(text), "$", 0);
   if (!columns.size) throw Error("열을 찾지 못했습니다.");
   return columns;

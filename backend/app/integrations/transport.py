@@ -14,6 +14,7 @@ class ServiceError(Exception):
 
     def __init__(self, message="서비스를 확인하세요.", *, kind="service"):
         self.kind = kind
+        self.public_message = message[:240] if isinstance(message, str) else "서비스를 확인하세요."
         super().__init__(message)
 
 

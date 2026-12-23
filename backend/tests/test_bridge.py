@@ -238,7 +238,7 @@ class BridgeTests(unittest.TestCase):
             ],
             "/api/http/services": [],
         }
-        with patch.object(c, "get", side_effect=lambda path, **kw: data[path]):
+        with patch.object(c, "exchange", side_effect=lambda path, **kw: data[path]):
             for kind, key, value in [
                 ("jellyseerr", "pending", 10),
                 ("plex", "playing", 1),

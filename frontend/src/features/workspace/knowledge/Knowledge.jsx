@@ -3,6 +3,7 @@ import {region as displayLocale} from "../../../shared/lib/locale.js";
 import {tr} from "../../../shared/lib/locale.js";
 import {Attachments} from "../../operations/inventory/Assets"
 import {TextStudy} from "../research/Study"
+import { ImagePreview } from "../ImagePreview";
 import {useKnowledge, GraphPaths, nodeName} from "../../dock/insights/GraphPaths";
 import {newKey} from "../../studio/core"
 import { useState, useRef, useEffect } from "react";
@@ -113,11 +114,14 @@ export function BookmarkAssist({ link }) {
       if (
         data.format !== "dock.capture/1" ||
         new URL(data.url).hostname !== new URL(link.url).hostname ||
-        !data.image?.match(/^[A-Za-z0-9+/=]+$/) ||
+        typeof data.image !== "string" ||
+        !/^(?:iVBORw0KGgo|\/9j\/)[A-Za-z0-9+/]+={0,2}$/.test(data.image) ||
         typeof data.text !== "string"
       )
         throw Error("같은 사이트에서 만든 독 캡처 파일을 선택하세요.");
-      set(data);
+      const bytes = Uint8Array.from(atob(data.image), ch => ch.charCodeAt(0));
+      const type = bytes[0] === 137 ? "image/png" : "image/jpeg";
+      set({ image: data.image, text: data.text, preview: new Blob([bytes], { type }) });
     } catch (e) {
       fail(e.message);
     }
@@ -137,7 +141,7 @@ export function BookmarkAssist({ link }) {
       {error && <p role="alert">{error}</p>}
       {capture && (
         <>
-          <img className="bridge-shot" src={"data:image/jpeg;base64," + capture.image} alt="캡처 확인" />
+          <ImagePreview className="bridge-shot" file={capture.preview} label="캡처 확인" />
           <small>{capture.text.slice(0, 170)}</small>
           <button onClick={() => store({ image: capture.image, text: capture.text })}>
             화면과 본문을 내 서버에 저장

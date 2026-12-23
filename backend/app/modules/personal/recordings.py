@@ -20,9 +20,15 @@ class Lookup(BaseModel):
 
 
 def _fetch(host, path, params):
+    if host == "api.listenbrainz.org" and re.fullmatch(r"1/user/[\w%-]+/listens", path):
+        url = httpx.URL("https://api.listenbrainz.org").copy_with(path="/" + path)
+    elif host == "musicbrainz.org" and path == "ws/2/recording":
+        url = httpx.URL("https://musicbrainz.org/ws/2/recording")
+    else:
+        raise HTTPException(422, "음악 정보 서비스 주소를 확인하세요.")
     try:
         response = httpx.get(
-            f"https://{host}/{path}", params=params, timeout=6, follow_redirects=False,
+            url, params=params, timeout=6, follow_redirects=False,
             headers={"User-Agent": "CatppuccinDock/1.0 (https://github.com/overture-1928/CatppuccinDock)",
                      "Accept": "application/json"},
         )

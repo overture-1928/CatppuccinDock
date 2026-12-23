@@ -67,6 +67,16 @@ export function transferReady(pending, devices, active, now) {
       v.id === pending.target && v.playing && v.playing_id === pending.source && v.transfer === pending.token,
   );
 }
+// Read formatting in a single pass. Cue text is rendered only as React text.
+function cueText(raw) {
+  let text = "", tag = false;
+  for (const ch of raw) {
+    if (ch === "<") tag = true;
+    else if (tag && ch === ">") tag = false;
+    else if (!tag) text += ch;
+  }
+  return text.trim().slice(0, 1600);
+}
 export function subtitles(text) {
   function toSeconds(stamp) {
     const parts = stamp.replace(",", ".").split(":").reverse().map(Number);
@@ -88,10 +98,7 @@ export function subtitles(text) {
         {
           start,
           end,
-          text: match[3]
-            .replace(/<[^>]+>/g, "")
-            .trim()
-            .slice(0, 1600),
+          text: cueText(match[3]),
         },
       ];
     });

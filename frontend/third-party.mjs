@@ -17,6 +17,11 @@ for (const [path, spec] of Object.entries(packages)) {
   const pkg = JSON.parse(read(join(path, 'package.json')))
   if (pkg.version !== spec.version) throw new Error('Run npm ci before generating notices')
   const names = readdirSync(join(root, path)).filter(n => /^(licen[cs]e|notice|copying)([.-].+)?$/i.test(n)).sort()
+  // The npm tarball omits https://github.com/lddubeau/saxes/blob/v6.0.0/LICENSE
+  if (!names.length && pkg.name === 'saxes' && pkg.version === '6.0.0') {
+    sections.push('saxes 6.0.0\n\n' + read('src/assets/saxes/LICENSE'))
+    continue
+  }
   if (!names.length) throw new Error('Missing license for ' + pkg.name)
   sections.push([pkg.name + ' ' + pkg.version, ...names.map(n => read(join(path, n)))].join('\n\n'))
 }

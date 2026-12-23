@@ -45,7 +45,7 @@
 | --- | --- |
 | [Jellyseerr](https://github.com/seerr-team/seerr/blob/develop/server/routes/request.ts) | API 키로 요청·승인 현황과 최근 요청을 조회합니다. |
 | [Plex](https://developer.plex.tv/pms/) | 서버 주소와 Plex 토큰으로 라이브러리와 재생·일시정지 세션을 확인합니다. |
-| [Navidrome](https://opensubsonic.netlify.app/docs/endpoints/search3/) | 사용자 이름과 비밀번호를 등록하고 **앱 → 음악 → Navidrome**에서 검색합니다. 곡을 눌러 재생하고 기존 미니 플레이어에서 조작합니다. MP3 응답은 곡당 최대 32 MiB이며 브라우저를 다시 열면 불러온 음원이 사라집니다. |
+| [Navidrome](https://www.navidrome.org/docs/developers/subsonic-api/) | HTTPS 주소와 API 키를 등록하고 사용자 이름은 비워 둡니다. 비밀번호로 연결할 때만 사용자 이름을 입력합니다. 기존 HTTP 연결은 HTTPS 주소로 변경하세요. **앱 → 음악 → Navidrome**에서 검색하고 미니 플레이어로 재생합니다. MP3 응답은 곡당 최대 32 MiB이며 브라우저를 다시 열면 불러온 음원이 사라집니다. |
 | [MinIO / S3](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html) | 경로 방식 주소와 `액세스키/리전/버킷`, 비밀 키를 사용합니다. 버킷을 생략하면 목록 권한이 필요합니다. 요약은 최대 8개 버킷의 첫 1,000개씩 집계합니다. 파일 탐색에서는 다음 페이지를 열 수 있습니다. |
 | WebDAV | 컬렉션 주소, 사용자 이름과 앱 비밀번호를 사용합니다. **전송 → 파일 탐색**에서 WebDAV와 S3를 읽고 내려받습니다. 파일당 최대 8 MiB, 텍스트 미리보기는 앞 64 KB입니다. |
 | [Redis](https://redis.io/docs/latest/commands/info/) | 사설망의 6379 포트와 ACL 계정을 사용합니다. 메모리, 접속 수, 캐시 적중률과 퇴출 건수를 조회합니다. |

@@ -36,7 +36,7 @@ jobs:
       - name: Audit isolated Pillow build dependencies
         run: python -m pip_audit --require-hashes -r backend/pillow-build.txt
       - name: Audit locked Python dependencies
-        run: python -m pip_audit --require-hashes -r backend/requirements.txt
+        run: python scripts/audit_backend.py
 
   npm-dependencies:
     name: npm vulnerability audit

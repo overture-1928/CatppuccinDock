@@ -112,7 +112,8 @@ def publish(p: Package, user: User = Depends(require_user)):
         ):
             raise ValueError()
         if re.search(
-            r'(?i)"(?:password|cookie|secret|token|authorization|api[_-]?key|private[_-]?key|credentials)"\s*:|bearer\s+[\w.-]{8,}|https?://[^\s/"]+:[^\s/"]+@|-----BEGIN .*PRIVATE KEY',
+            r'(?i)"(?:password|cookie|secret|token|authorization|api[_-]?key|private[_-]?key|credentials)"\s*:'
+            r'|bearer\s+[\w.-]{8,}|https?://[^\s/"]*@|-----BEGIN [A-Z0-9 -]{0,64}PRIVATE KEY',
             json.dumps(doc),
         ):
             raise ValueError()

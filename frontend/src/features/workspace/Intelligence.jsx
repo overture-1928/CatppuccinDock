@@ -6,7 +6,8 @@ import { localStamp, stamp, allLinks } from "../dock/panels/logic";
 import { hostOf } from "../bookmarks/collections";
 import { Multi } from "../dock/appearance/Customize";
 import { against } from "../operations/release/evidence";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { ImagePreview } from "./ImagePreview";
 import { useCenter, write } from "../dock/center/useHub";
 import { api } from "../../shared/lib/api";
 import { Pick } from "../dock/panels/Shared";
@@ -421,14 +422,7 @@ export function MeetingReview({ text, append }) {
 function ImageText({ context, attach }) {
   const h = useCenter(),
     [file, choose] = useState(null),
-    [result, show] = useState(null),
-    [url, src] = useState("");
-  useEffect(() => {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    src(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    [result, show] = useState(null);
   return (
     <details>
       <summary>이미지에서 글자 가져오기</summary>
@@ -443,9 +437,9 @@ function ImageText({ context, attach }) {
       />
       {file && (
         <>
-          <img
-            src={url}
-            alt="선택한 원본"
+          <ImagePreview
+            file={file}
+            label="선택한 원본"
             style={{ maxWidth: "100%", maxHeight: 180, objectFit: "contain" }}
           />
           <button

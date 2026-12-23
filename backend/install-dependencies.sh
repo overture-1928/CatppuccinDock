@@ -4,11 +4,16 @@
 set -eu
 cd "$(dirname "$0")"
 root=$(pwd)
-venv=$(python -c 'import sys
+case "$#" in
+    0)
+        venv=$(python -c 'import sys
 if sys.prefix == sys.base_prefix:
     sys.exit("Activate a virtual environment before installing dependencies.")
 print(sys.prefix)')
-python="$venv/bin/python"
+        ;;
+    1) [ "$1" = --verify-pillow-source ] || exit 2 ;;
+    *) exit 2 ;;
+esac
 archive=cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510
 patched=d697d3af7939a965bd9d1d8778b4e5a65d9393cbaa9b74f8146e1f6a3de7d1dc
 grep -q '^pillow==13\.0\.0 ' requirements.txt
@@ -16,10 +21,6 @@ grep -Fq "sha256:$archive" requirements.txt
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-export PIP_DISABLE_PIP_VERSION_CHECK=1
-"$python" -m venv "$work/build"
-builder="$work/build/bin/python"
-"$builder" -m pip install --require-hashes --only-binary=:all: -r pillow-build.txt
 (
     cd "$work"
     curl -fsSL --retry 3 --max-time 180 -o source.tar.gz https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-13.0.0.tar.gz
@@ -28,6 +29,18 @@ builder="$work/build/bin/python"
     cd pillow-13.0.0
     patch -p1 --fuzz=0 < "$root/patches/pillow-13.0.0-imagemath.patch"
     echo "$patched  src/_imagingmath.c" | sha256sum -c -
+)
+if [ "$#" -eq 1 ]; then
+    exit 0
+fi
+
+export PIP_DISABLE_PIP_VERSION_CHECK=1
+python="$venv/bin/python"
+"$python" -m venv "$work/build"
+builder="$work/build/bin/python"
+"$builder" -m pip install --require-hashes --only-binary=:all: -r pillow-build.txt
+(
+    cd "$work/pillow-13.0.0"
     MAX_CONCURRENCY=2 "$builder" -m pip wheel --no-index --no-build-isolation --no-deps --wheel-dir="$work" .
 )
 

@@ -140,10 +140,11 @@ async function receive(request) {
   }
 }
 self.addEventListener("message", (event) => {
+  if (event.origin !== self.location.origin) return;
   const data = event.data;
   if (
     data?.channel !== "dock-incoming" ||
-    !event.source?.url.startsWith(self.registration.scope) ||
+    !event.source?.url?.startsWith(self.registration.scope) ||
     !event.ports[0]
   )
     return;

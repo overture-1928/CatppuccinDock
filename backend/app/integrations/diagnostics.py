@@ -12,7 +12,7 @@ from .transport import ServiceError
 
 def failure_info(exc):
     if isinstance(exc, ServiceError):
-        return exc.kind, str(exc)[:240]
+        return exc.kind, exc.public_message
     if isinstance(exc, InvalidToken):
         return "secret", "저장된 인증 정보를 읽을 수 없습니다."
     if isinstance(exc, ssl.SSLCertVerificationError):
