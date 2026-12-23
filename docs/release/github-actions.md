@@ -50,7 +50,7 @@
 
 ```text
 Code quality / Python lint
-Code quality / Vue and JavaScript lint
+Code quality / React and TypeScript lint
 Code quality / GitHub Actions lint
 Dependency and security analysis / Python lock and vulnerability audit
 Dependency and security analysis / npm vulnerability audit
@@ -61,8 +61,6 @@ Checks / Frontend tests and image build
 Checks / Backend tests
 Browser tests / Chromium with PostgreSQL and Garage
 ```
-
-기존 `main` 보호 규칙과 호환되도록 프런트엔드 검사 이름은 `Vue and JavaScript lint`로 유지합니다. 이 작업은 React 소스, 서비스 워커와 테스트에 ESLint를 실행하고 TypeScript 타입을 검사합니다.
 
 `Validate release tag`, `Publish images`, `Verify release images`, `Create release`는 태그 실행용이므로 PR 필수 체크에 넣지 마세요. PR 목록에 체크가 아직 없으면 현재 변경을 푸시하고 `main` 대상 PR에서 한 번 실행한 뒤 추가하세요. 재사용 워크플로 체크 이름은 `호출 작업 이름 / 내부 작업 이름` 형식입니다.
 

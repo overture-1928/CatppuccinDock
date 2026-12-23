@@ -31,8 +31,7 @@ jobs:
         run: ruff check backend scripts --output-format github
 
   frontend:
-    # The main ruleset still requires this exact job name after the React migration.
-    name: Vue and JavaScript lint
+    name: React and TypeScript lint
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
