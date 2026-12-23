@@ -169,6 +169,12 @@ class MediaStorageTests(unittest.TestCase):
             self.assertEqual(config.s3['addressing_style'], 'path')
             self.assertEqual(config.request_checksum_calculation, 'when_required')
             self.assertEqual(make.call_args.kwargs['aws_access_key_id'], 'test-key')
+            self.assertEqual(config.retries['total_max_attempts'], 2)
+            self.assertEqual(config.read_timeout, 10)
+            storage._client(*storage.configuration(), probe=True)
+            probe = make.call_args.kwargs['config']
+            self.assertEqual(probe.retries['total_max_attempts'], 1)
+            self.assertEqual((probe.connect_timeout, probe.read_timeout), (1, 1))
         storage._client.cache_clear()
 
     def test_verified_provider_cache_copies_s3_file_without_another_download(self):

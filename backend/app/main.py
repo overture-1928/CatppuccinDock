@@ -1,4 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
+from threading import Lock
 import os
 import asyncio
 from contextlib import suppress
@@ -117,11 +119,31 @@ def live() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/api/health")
-def health() -> dict[str, str]:
+# DNS lookup can outlast a socket timeout when a Compose service disappears.
+# Share only in-flight work and bound it to one worker per API process.
+READINESS_SECONDS = 2
+_probes = ThreadPoolExecutor(max_workers=1, thread_name_prefix="readiness")
+_probe_lock = Lock()
+_pending_probe = None
+
+
+def _check_dependencies() -> dict[str, str]:
     try:
         check_database()
     except SQLAlchemyError as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
-    storage.check()
+    storage.check(probe=True)
     return {"status": "ok", "database": "ok", "storage": storage.backend()}
+
+
+@app.get("/api/health")
+async def health() -> dict[str, str]:
+    global _pending_probe
+    with _probe_lock:
+        if _pending_probe is None or _pending_probe.done():
+            _pending_probe = _probes.submit(_check_dependencies)
+        probe = _pending_probe
+    try:
+        return await asyncio.wait_for(asyncio.wrap_future(probe), timeout=READINESS_SECONDS)
+    except TimeoutError:
+        raise HTTPException(status_code=503, detail="Readiness check timed out") from None

@@ -38,18 +38,19 @@ def configuration():
 
 
 @lru_cache(maxsize=2)
-def _client(endpoint, region, access, secret, bucket):
+def _client(endpoint, region, access, secret, bucket, *, probe=False):
     # Explicit credentials never fall through to the host's AWS/instance profile.
     # Path addressing and non-streaming checksums work with Garage and AWS S3.
     return boto3.client('s3', endpoint_url=endpoint, region_name=region,
         aws_access_key_id=access, aws_secret_access_key=secret,
         config=Config(signature_version='s3v4', s3={'addressing_style': 'path'},
-            connect_timeout=3, read_timeout=10, retries={'mode': 'standard', 'total_max_attempts': 2},
+            connect_timeout=1 if probe else 3, read_timeout=1 if probe else 10,
+            retries={'mode': 'standard', 'total_max_attempts': 1 if probe else 2},
             request_checksum_calculation='when_required', response_checksum_validation='when_required'))
 
 
-def client():
-    return _client(*configuration())
+def client(*, probe=False):
+    return _client(*configuration(), probe=probe)
 
 
 def unavailable(error):
@@ -57,10 +58,10 @@ def unavailable(error):
     return HTTPException(503, '파일 저장소에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.')
 
 
-def check():
+def check(*, probe=False):
     if backend() == 's3':
         try:
-            client().head_bucket(Bucket=configuration()[4])
+            client(probe=probe).head_bucket(Bucket=configuration()[4])
         except ERRORS as error:
             raise unavailable(error) from error
 

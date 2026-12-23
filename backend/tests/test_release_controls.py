@@ -2,6 +2,7 @@
 import asyncio
 import json
 import os
+from threading import Event
 import unittest
 from unittest.mock import AsyncMock, patch
 
@@ -30,6 +31,22 @@ class ReleaseControls(unittest.TestCase):
             result = self.client.get("/api/health")
             self.assertEqual(result.status_code, 503)
             self.assertNotIn("private", result.text)
+
+    def test_stalled_storage_returns_503_without_piling_up_probes(self):
+        release = Event()
+        with patch("app.main.READINESS_SECONDS", 0.1), patch(
+            "app.main.storage.check", side_effect=lambda **kwargs: release.wait(5)
+        ) as probe:
+            try:
+                for _ in range(2):
+                    response = self.client.get("/api/health")
+                    self.assertEqual(response.status_code, 503)
+                    self.assertRegex(response.headers["X-Request-ID"], "^[a-f0-9]{32}$")
+                    self.assertEqual(self.client.get("/api/live").status_code, 200)
+                probe.assert_called_once_with(probe=True)
+            finally:
+                release.set()
+        self.assertEqual(self.client.get("/api/health").status_code, 200)
 
     def test_privilege_boundaries_and_minimal_audit_fields(self):
         owner = dict(username="private-owner", password="private-password")
