@@ -15,6 +15,8 @@ jobs:
         suite: [bookmarks, companion, dock, enterprise, horizon, portal, workspace, remaining]
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      FIXED_FONTS: ${{ matrix.suite == 'companion' || matrix.suite == 'portal' }}
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,9 +33,17 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
-          npx --no-install playwright install --with-deps chromium
+          if [[ "$FIXED_FONTS" == "true" ]]; then
+            # Hosted runners already ship the Chromium libraries. Only install
+            # system packages if a real browser launch says they are missing.
+            npx --no-install playwright install chromium
+            node --input-type=module -e 'import { chromium } from "playwright"; await (await chromium.launch()).close()' ||
+              npx --no-install playwright install-deps chromium
+          else
+            npx --no-install playwright install --with-deps chromium
+          fi
       - name: Match the Korean and Latin fonts used by widget and portal layout tests
-        if: matrix.suite == 'companion' || matrix.suite == 'portal'
+        if: env.FIXED_FONTS == 'true'
         run: |
           sh scripts/prepare_browser_fonts.sh "$RUNNER_TEMP/browser-fonts"
           echo "FONTCONFIG_FILE=$RUNNER_TEMP/browser-fonts/fonts.conf" >> "$GITHUB_ENV"

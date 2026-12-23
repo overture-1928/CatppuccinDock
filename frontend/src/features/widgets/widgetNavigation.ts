@@ -6,18 +6,42 @@ export function revealWidget(id: string) {
     const card = document.getElementById("widget-" + id);
     if (!card?.closest('.dashboard-slot[data-open="true"]')) return;
     card.focus({ preventScroll: true });
-    // react-grid-layout animates the card's transform and its container's height.
-    // Its first bounding box during a move is still the previous grid position.
-    const reveal = () => {
-      if (document.activeElement === card && card.closest('.dashboard-slot[data-open="true"]')) {
-        card.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
-      }
-    };
+    // GridLayout can commit the new transform *after* focus, or replace the
+    // current transition when the grid height changes. Observe both elements.
     const grid = card.closest(".react-grid-layout");
-    const transitions = [...card.getAnimations(), ...(grid?.getAnimations() ?? [])]
-      .filter(animation => "transitionProperty" in animation);
-    if (transitions.length) void Promise.allSettled(transitions.map(animation => animation.finished)).then(reveal);
-    else reveal();
+    const controller = new AbortController();
+    const { signal } = controller;
+    let frame = 0;
+    function schedule() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (signal.aborted || !card || document.activeElement !== card ||
+            !card.closest('.dashboard-slot[data-open="true"]')) return;
+        const moving = [...card.getAnimations(), ...(grid?.getAnimations() ?? [])]
+          .some(animation => "transitionProperty" in animation && animation.playState === "running");
+        if (!moving) card.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      });
+    }
+    const changes = new MutationObserver(schedule);
+    for (const target of [card, grid]) {
+      if (!target) continue;
+      changes.observe(target, { attributes: true, attributeFilter: ["style"] });
+      for (const event of ["transitionend", "transitioncancel"]) {
+        target.addEventListener(event, e => { if (e.target === target) schedule(); }, { signal });
+      }
+    }
+    const stop = () => controller.abort();
+    const timeout = window.setTimeout(stop, 1850);
+    signal.addEventListener("abort", () => {
+      changes.disconnect();
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+    }, { once: true });
+    card.addEventListener("blur", stop, { signal });
+    for (const event of ["wheel", "pointerdown", "keydown"]) {
+      window.addEventListener(event, stop, { signal, capture: true, passive: true });
+    }
+    schedule();
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       card.animate([
         { boxShadow: "inset 0 0 0 2px var(--accent)", offset: 0 },
