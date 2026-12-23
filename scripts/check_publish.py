@@ -85,7 +85,7 @@ REQUIRED_FILES = (
     '.github/workflows/quality.yml', 'ruff.toml', 'scripts/requirements/requirements-lint.txt',
     '.github/workflows/security.yml', '.github/codeql/config.yml', 'scripts/requirements/requirements-security.txt',
     'backend/requirements.in', 'scripts/check_sarif.py', 'scripts/audit_backend.py',
-    'frontend/src/assets/saxes/LICENSE',
+    'frontend/src/assets/saxes/LICENSE', 'scripts/prepare_browser_fonts.sh',
     '.github/workflows/browser-tests.yml', 'deploy/compose/compose.e2e.yml', 'scripts/run_e2e.py',
     'frontend/playwright.config.js', 'frontend/e2e/portal.spec.js',
     'frontend/eslint.config.js',

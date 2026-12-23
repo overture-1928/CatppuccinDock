@@ -7772,6 +7772,8 @@ test.describe("footer review · personal and shared controls",()=>{
     await expect(sample.locator("button").first()).toHaveAttribute("aria-label","날씨 배치 편집");
     await button(layout,"기본 배치 다시 실행").click();
     await button(layout,"하단바 구성 저장").click();
+    // The save button is also disabled during the preflight GET, before the PUT.
+    await expect(page.getByText("하단바 구성을 저장했어요. 메인 화면을 새로 열면 적용됩니다.", {exact:true})).toBeVisible();
     await expect(button(layout,"하단바 구성 저장")).toBeDisabled();
     expect(saved).toEqual([{order:["weather",...order.filter(k=>k!=="weather"),"metric:copy"],hidden:["weather"]}]);
   });

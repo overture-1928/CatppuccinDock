@@ -62,6 +62,15 @@ python3 scripts/run_e2e.py
 
 전체 실행은 CI와 같은 묶음을 순서대로 검사합니다. 각 묶음마다 별도 데이터베이스와 Garage 볼륨을 만들고 실행 후 삭제합니다. 기본 포트가 사용 중이면 `--port 18091`처럼 비어 있는 포트를 지정하세요. 실행 중인 개발 서버나 운영 서버를 대상으로 삼지 않습니다.
 
+Linux에서 `companion`의 화면 비교와 `portal`의 레이아웃 검사를 재현할 때는 CI와 동일한 Noto Sans CJK와 Liberation 글꼴을 사용하세요. 다음 명령은 Debian 패키지 두 개의 해시를 확인하고 임시 폴더에 풀어 해당 검사에만 적용합니다. `curl`, `sha256sum`, `dpkg-deb`가 필요합니다.
+
+```bash
+fonts=$(mktemp -d)
+sh scripts/prepare_browser_fonts.sh "$fonts"
+FONTCONFIG_FILE="$fonts/fonts.conf" python3 scripts/run_e2e.py --suite companion
+FONTCONFIG_FILE="$fonts/fonts.conf" python3 scripts/run_e2e.py --suite portal
+```
+
 - `python3 scripts/run_e2e.py --suite enterprise`로 로그인, 세션 전환, 화면 복구, 설정과 앱의 접근성을 점검합니다. 테마별 대비와 화면 크기 검사는 포털 검사에도 포함됩니다.
 - 개별 실패는 `python3 scripts/run_e2e.py --suite enterprise --grep "account change"`처럼 묶음과 검사 이름을 함께 지정해 재현할 수 있습니다. `DOCK_SOAK=1 python3 scripts/run_e2e.py --suite companion --grep "continuous playback"`은 외부 재생기를 모의하고 화면 전환 중 메모리와 플레이어 수를 확인합니다.
 - `--suite remaining`은 별도 묶음으로 지정하지 않은 모든 브라우저 명세를 실행합니다. 새 파일의 포함 여부는 `scripts/tests/test_browser_suites.py`에서 검증합니다.

@@ -43,11 +43,25 @@ test('quick-add saves a bookmark and it survives a full page reload', async ({ p
   await dialog.getByLabel('아이콘 색상 코드').fill('A5b');
   await dialog.getByRole('button', { name: '북마크 저장', exact: true }).click();
   await expect(dialog).not.toBeVisible();
+  await expect(page.locator('.quick-add-notice')).toContainText('E2E 북마크');
   await page.getByRole('button', { name: '화면 편집 완료', exact: true }).click();
-  const bookmark = page.getByRole('link', { name: 'E2E 북마크', exact: true });
-  await expect(bookmark).toHaveAttribute('href', 'https://bookmark.example.test/browser');
+  async function verifyBookmark() {
+    // The last row can be folded when the runner uses a wider fallback font.
+    const link = page.locator('.startpage-links a[title="E2E 북마크"]');
+    await expect(link).toHaveCount(1);
+    if (await link.evaluate(node => Boolean(node.closest('[inert]')))) {
+      const group = page.locator('.startpage-category').filter({has:link});
+      await group.locator('.category-more[aria-expanded="false"]').click();
+      const next = group.getByRole('button', { name: '다음 북마크 페이지' });
+      while (await next.isVisible() && await next.isEnabled()) await next.click();
+    }
+    const bookmark = page.getByRole('link', { name: 'E2E 북마크', exact: true });
+    await expect(bookmark).toHaveAttribute('href', 'https://bookmark.example.test/browser');
+    await expect(bookmark).toBeInViewport();
+  }
+  await verifyBookmark();
   await page.reload();
-  await expect(bookmark).toBeVisible();
+  await verifyBookmark();
   await page.getByRole('link', { name: '설정', exact: true }).click();
   await page.getByRole('button', { name: 'E2E 북마크 수정', exact: true }).click();
   const edit = page.getByRole('dialog');

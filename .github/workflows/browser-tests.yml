@@ -32,6 +32,11 @@ jobs:
         run: |
           npm ci
           npx --no-install playwright install --with-deps chromium
+      - name: Match the Korean and Latin fonts used by widget and portal layout tests
+        if: matrix.suite == 'companion' || matrix.suite == 'portal'
+        run: |
+          sh scripts/prepare_browser_fonts.sh "$RUNNER_TEMP/browser-fonts"
+          echo "FONTCONFIG_FILE=$RUNNER_TEMP/browser-fonts/fonts.conf" >> "$GITHUB_ENV"
       - name: Run isolated browser tests
         run: python3 scripts/run_e2e.py --suite "${{ matrix.suite }}"
       - name: Exercise failover, recovery and authenticated traffic
