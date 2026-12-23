@@ -1,4 +1,4 @@
-FROM python:3.12-alpine3.24 AS base
+FROM python:3.15-alpine3.24 AS base
 RUN apk --no-cache upgrade && apk add --no-cache 'brotli-libs>=1.2.1-r0' \
     cairo libjpeg-turbo zlib freetype libwebp libwebpdemux libwebpmux
 
