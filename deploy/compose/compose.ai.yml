@@ -1,0 +1,23 @@
+# Optional pgvector for retrieval. The primary database and volumes stay unchanged.
+services:
+  vector:
+    image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+    environment:
+      POSTGRES_USER: dock_vector
+      POSTGRES_PASSWORD: ${DOCK_VECTOR_PASSWORD:?Set DOCK_VECTOR_PASSWORD}
+      POSTGRES_DB: retrieval
+    networks: [retrieval]
+    tmpfs:
+      - /var/lib/postgresql/data:size=256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dock_vector -d retrieval"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+  backend:
+    environment:
+      DOCK_VECTOR_PASSWORD: ${DOCK_VECTOR_PASSWORD:?Set DOCK_VECTOR_PASSWORD}
+    networks: [retrieval]
+networks:
+  retrieval:
+    internal: true

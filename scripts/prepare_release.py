@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prepare public deployment files and version-specific release instructions."""
 import argparse
+import gzip
 import hashlib
 import io
 from pathlib import Path
@@ -9,7 +10,14 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE_FILES = (
-    'docker-compose.yml', '.env.example',
+    'docker-compose.yml', '.env.example', 'deploy/compose/compose.replicas.yml',
+    'SECURITY.md', 'SUPPORT.md', 'NOTICE.md', 'docs/operations/enterprise.md',
+    'docs/operations/recovery.md', 'frontend/CATPPUCCIN-STARTPAGE-LICENSE',
+    'frontend/src/assets/link-icons/LICENSE', 'frontend/public/lucide-license.txt',
+    'frontend/public/licenses/nunito-OFL.txt', 'frontend/public/licenses/raleway-OFL.txt',
+    'frontend/public/licenses/roboto-OFL.txt', 'frontend/public/licenses/third-party.txt',
+    'backend/patches/pillow-13.0.0-imagemath.patch', 'backend/pillow-build.txt', 'backend/install-dependencies.sh',
+    'docs/release/release-review.md', 'backend/Dockerfile', 'frontend/third-party.mjs',
 )
 SECRET_KEYS = {
     'POSTGRES_PASSWORD', 'ADMIN_SETUP_CODE', 'AUTH_ENCRYPTION_KEY',
@@ -49,7 +57,9 @@ def prepare(tag, repository, output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     (output/'release-notes.md').write_text(notes, encoding='utf-8')
-    with tarfile.open(output/asset, 'w:gz') as archive:
+    with (output/asset).open('xb') as raw, \
+            gzip.GzipFile(filename='', fileobj=raw, mode='wb', mtime=0) as compressed, \
+            tarfile.open(fileobj=compressed, mode='w') as archive:
         for name, content in files.items():
             entry = tarfile.TarInfo(name)
             entry.mode = 0o644

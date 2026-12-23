@@ -1,0 +1,269 @@
+.dk-sheet {
+  width: min(480px, calc(100vw - 26px));
+  max-height: min(82dvh, 780px);
+  padding: 20px;
+  color: var(--text);
+  background: var(--surface-raised, var(--base));
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  box-shadow: 0 22px 72px #0004;
+  overflow: auto;
+}
+.dk-sheet .card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  cursor: move;
+}
+.dk-body,
+.dk-list,
+.dk-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.dk-body small,
+.dk-past small,
+.dk-trend figcaption {
+  font-size: 11px;
+  color: var(--subtext);
+}
+.dk-body :is(input:not([type="checkbox"]), textarea, select),
+.dk-sync {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--option-hover);
+  color: var(--text);
+  font: inherit;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.dk-body :is(input, textarea, select) {
+  box-sizing: border-box;
+}
+.dk-body textarea {
+  resize: vertical;
+}
+.dk-body label {
+  gap: 5px;
+}
+.dk-body label:has(input[type="checkbox"]),
+.dk-row {
+  display: flex;
+  align-items: center;
+  flex-flow: row wrap;
+  gap: 6px;
+}
+.dk-body label input[type="checkbox"] {
+  accent-color: var(--mauve);
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.dk-body :is(button, a),
+.dk-sheet header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--option-hover);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  cursor: pointer;
+  line-height: 1.35;
+}
+.dk-body a {
+  color: var(--lavender-text);
+  justify-content: space-between;
+  text-decoration: none;
+}
+.dk-body button:is(:hover, [aria-pressed="true"]),
+.dk-body a:hover,
+.dk-sheet header button:hover {
+  color: var(--mauve);
+  border-color: currentColor;
+}
+.dk-body button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+.dk-body summary,
+.dk-block summary {
+  cursor: pointer;
+  color: var(--lavender-text);
+  font-size: 12px;
+  padding: 6px 0;
+}
+.dk-body details[open] > summary,
+.dk-body details > .dk-grid {
+  margin-bottom: 9px;
+}
+.dk-grid,
+.dk-hours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 9px;
+}
+.dk-row > span,
+.dk-row > label,
+.dk-row > input {
+  flex: 1 1 90px;
+  min-width: 0;
+}
+.dk-hours {
+  grid-template-columns: repeat(auto-fit, minmax(55px, 1fr));
+  gap: 4px;
+}
+.dk-hours button {
+  padding: 4px;
+}
+.dk-block {
+  margin: 5px 0;
+}
+.dk-block > .dk-body {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.dk-command {
+  padding: 10px 20px;
+}
+.dk-list {
+  position: relative;
+  max-height: 225px;
+  overflow: auto;
+  gap: 5px;
+}
+.dk-lyrics {
+  scroll-behavior: smooth;
+}
+.dk-lyrics button {
+  flex: none;
+  border-color: transparent;
+  background: transparent;
+  opacity: 0.75;
+}
+.dk-lyrics button[aria-pressed="true"] {
+  opacity: 1;
+  background: var(--option-hover);
+}
+.dk-sync {
+  width: clamp(55px, 7vw, 112px);
+  font-size: 11px;
+  padding: 3px;
+}
+.dk-time {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.dk-slider {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  width: min(310px, 86vw);
+  z-index: 8;
+  background: var(--surface-raised, var(--base));
+  box-shadow: 0 8px 32px #0003;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+.dk-slider input {
+  accent-color: var(--mauve);
+}
+.dk-past {
+  display: grid;
+  gap: 4px;
+  padding: 7px;
+  overflow: auto;
+  max-height: 100%;
+  font-size: 12px;
+}
+.dk-past strong,
+.dk-past small {
+  color: var(--peach);
+}
+.dk-trend {
+  margin: 0;
+  padding: 9px;
+  background: var(--option-hover);
+  border-radius: 9px;
+}
+.dk-trend svg {
+  width: 100%;
+  height: auto;
+  max-height: 150px;
+}
+.dk-body [role="alert"] {
+  color: var(--red);
+}
+@media (max-width: 700px) {
+  .dk-time {
+    position: static;
+  }
+  .dk-slider {
+    right: 6px;
+    max-width: calc(100vw - 34px);
+  }
+  .dk-time button span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-lyrics {
+    scroll-behavior: auto;
+  }
+}
+.dk-past .dk-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr));
+  gap: 6px;
+}
+.dk-past .dk-grid span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 7px;
+  background: var(--option-hover);
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+.dk-past .dk-grid span:first-child {
+  color: var(--lavender-text);
+}
+.dk-past .dk-grid span:first-child strong {
+  font-size: 15px;
+}
+.dk-time [aria-pressed="true"] {
+  color: var(--peach);
+}
+.dk-body label > select {
+  width: 100%;
+}
+.dk-block[open] .dk-body,
+.dk-past {
+  animation: dk-show 0.17s ease-out;
+}
+@keyframes dk-show {
+  from {
+    opacity: 0.25;
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-block[open] .dk-body,
+  .dk-past {
+    animation: none;
+  }
+}

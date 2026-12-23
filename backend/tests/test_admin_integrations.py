@@ -34,7 +34,7 @@ class AdminIntegrationTests(unittest.TestCase):
         return response.json()
 
     def preview(self, source):
-        with patch('app.api.proxy.fetch_hosts', return_value=[{'domain_names': ['app.example.test', 'other.example.test'], 'enabled': True, 'certificate_id': 1}]):
+        with patch('app.modules.proxy.router.fetch_hosts', return_value=[{'domain_names': ['app.example.test', 'other.example.test'], 'enabled': True, 'certificate_id': 1}]):
             response = self.client.post('/api/admin/proxy-sources/'+source['id']+'/preview', json={}, headers=HEADERS)
         self.assertEqual(response.status_code, 200, response.text)
         return response.json()

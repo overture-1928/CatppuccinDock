@@ -1,0 +1,411 @@
+.wv-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding-block: 8px;
+  container-type: inline-size;
+}
+.wv-form > label,
+.wv-form label:has(select) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-width: 0;
+}
+.wv-form :is(select, input:not([type="checkbox"], [type="radio"])) {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.wv-form small {
+  line-height: 1.65;
+  color: var(--subtext);
+}
+.wv-sample {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: solid var(--border);
+  padding: 17px 9px;
+}
+.wv-sample b {
+  margin-right: auto;
+  color: var(--green);
+}
+.wv-sample span {
+  padding: 6px;
+  background: var(--surface-raised);
+  border-radius: 5px;
+}
+.startpage .startpage-panel[data-wv-style] {
+  border-width: var(--wv-border);
+  border-radius: var(--wv-radius);
+  box-shadow: 0 calc(var(--wv-shadow) * 0.5) var(--wv-shadow) #0005;
+  background: transparent;
+}
+.startpage-panel[data-wv-style] .startpage-content {
+  background: transparent;
+}
+.startpage-panel[data-wv-style] .startpage-main {
+  background: color-mix(in srgb, var(--start-mantle) var(--wv-opacity), transparent);
+}
+.startpage-panel[data-wv-style] .startpage-links {
+  gap: var(--wv-space);
+}
+.startpage-panel[data-wv-style="강조"] .startpage-link:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--accent) 24%, var(--base));
+  border-color: var(--accent);
+}
+.startpage-panel[data-wv-style="밑줄"] .startpage-link:is(:hover, :focus-visible) {
+  border-bottom-color: var(--accent);
+  box-shadow: 0 1px var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .startpage:not([data-motion="off"])
+    .startpage-panel[data-wv-style="이동"]
+    .startpage-link:is(:hover, :focus-visible) {
+    transform: translateY(-2px);
+  }
+  .startpage:not([data-motion="off"])
+    :is(.home-tile[data-wv-preview] .tile-content, .pd-pane nav + .pd-overview) {
+    animation: wv-show 0.18s ease-out;
+  }
+  .wv-wheel {
+    animation: wv-show 0.15s ease-out;
+  }
+}
+@keyframes wv-show {
+  from {
+    opacity: 0.2;
+    translate: 0 3px;
+  }
+}
+.wv-frame {
+  block-size: 100%;
+  flex: 1 0 140px;
+  inline-size: 100%;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: white;
+}
+.startpage .wv-web {
+  padding: 3px;
+  color: var(--start-overlay);
+  border: 0;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+}
+.startpage .wv-web:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+.wv-wheel {
+  position: fixed;
+  z-index: 5000;
+  translate: -50% -50%;
+  width: min(308px, 96vw, 96vh);
+  aspect-ratio: 1;
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 50px #0006;
+  border-radius: 50%;
+  backdrop-filter: blur(14px);
+}
+.wv-wheel button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 6px 4px;
+  inline-size: 25%;
+  font-size: 12px;
+  height: 16%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface-raised);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.wv-wheel button:last-child {
+  inline-size: 16%;
+  border-radius: 50%;
+}
+.wv-wheel button:is(:hover, :focus-visible) {
+  background: var(--accent);
+  color: var(--base);
+}
+.wv-signal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  z-index: 4500;
+}
+.home-tile[data-wv-preview] .wv-pin {
+  color: var(--accent);
+}
+
+/* The panel grid and artwork keep their existing proportions. */
+.wv-views,
+.wv-properties,
+.wv-pins,
+.wv-bar-sort,
+.wv-tasks .widget-panel :is(button, header, small) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.wv-views {
+  padding: 2px;
+  gap: 2px;
+  background: var(--surface-raised);
+  border-radius: 6px;
+}
+.wv-views button,
+.wv-pins button,
+.wv-tasks .widget-panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--subtext);
+  min-width: 22px;
+  min-height: 22px;
+  border-radius: 5px;
+  padding: 4px;
+}
+.wv-views button:is([aria-pressed="true"], :hover),
+.wv-pins button:hover,
+.wv-tasks .widget-panel button:hover {
+  color: var(--tab-flavour, var(--accent));
+  background: var(--option-hover);
+}
+.wv-views button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 1px 3px #0002;
+}
+.wv-pins {
+  padding: 0 8px;
+  border-left: 1px solid var(--control-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  flex: 0 1 auto;
+  max-width: 34%;
+}
+.wv-pins svg {
+  color: var(--tab-flavour);
+  flex-shrink: 0;
+}
+.wv-pins button {
+  flex: none;
+  font-size: 11px;
+  padding: 4px 7px;
+}
+.wv-bar-sort {
+  padding: 5px 8px;
+  background: var(--surface-raised);
+  border-radius: 7px;
+  cursor: grab;
+}
+.wv-bar-sort span {
+  flex: 1;
+}
+.wv-tasks .widget-panel header {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.wv-tasks .widget-panel > button {
+  justify-content: space-between;
+  padding: 8px;
+  width: 100%;
+}
+.wv-tasks .widget-panel > small {
+  color: var(--accent);
+  padding-inline: 8px;
+  margin-bottom: 7px;
+}
+.wv-tasks .widget-panel span {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.wv-tasks .widget-panel button small {
+  color: var(--subtext);
+  flex-shrink: 0;
+}
+.startpage-content[data-editing="false"] .startpage-links[data-layout="list"] {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 3px;
+}
+.startpage-content[data-editing="false"] .startpage-links[data-layout="list"] .startpage-link {
+  width: 100%;
+  justify-content: start;
+  min-height: 30px;
+  padding-block: 4px;
+}
+.startpage-content[data-editing="false"] .startpage-links[data-layout="list"] .bookmark-with-later {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+.startpage-content[data-editing="false"] .startpage-links[data-layout="icons"] .startpage-link {
+  padding: 7px;
+  justify-content: center;
+  gap: 0;
+  min-width: 36px;
+}
+.startpage-content[data-editing="false"]
+  .startpage-links[data-layout="icons"]
+  :is(.startpage-link, .pve-bookmark-link)
+  > span:not(.bookmark-icon):not([aria-hidden="true"]) {
+  position: absolute;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  padding: 0;
+}
+.startpage-content[data-editing="false"] .startpage-links[data-layout="icons"] .bookmark-icon {
+  font-size: 19px;
+}
+.wv-properties {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--base));
+  padding: 14px;
+  gap: 12px;
+}
+.wv-properties > div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.wv-properties small {
+  color: var(--subtext);
+}
+.wv-properties > small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.wv-properties :is(strong, div small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wv-properties .dock-bookmark-icon {
+  font-size: 22px;
+}
+dialog.quick-add-dialog.editor-dialog[data-sheet] {
+  position: fixed;
+  inset: var(--wv-top) var(--wv-right) auto auto;
+  margin: 0;
+  width: min(435px, 46vw);
+  max-height: var(--wv-height);
+  border-radius: 12px;
+  box-shadow: 0 12px 50px #0004;
+}
+dialog.quick-add-dialog[data-sheet]::backdrop {
+  background: #11111b38;
+  backdrop-filter: none;
+}
+.wv-counts {
+  font:
+    500 10px "Nunito",
+    sans-serif;
+  color: var(--subtext);
+  letter-spacing: normal;
+  border-inline-start: 1px solid var(--border);
+  padding-left: 10px;
+  margin-left: 10px;
+}
+.startpage[data-bookmarks="true"] .startpage-heading {
+  padding-block-end: 13px;
+  margin-block-end: 14px;
+}
+.startpage[data-bookmarks="true"] .startpage-heading .search-launch {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-raised) 42%, transparent);
+  border-color: transparent;
+  height: 35px;
+}
+.startpage[data-bookmarks="true"] .startpage-heading .search-launch:is(:focus-visible, :hover) {
+  background: var(--option-hover);
+  color: var(--tab-flavour);
+}
+.startpage[data-bookmarks="true"] .startpage-category .startpage-link {
+  border-radius: 7px;
+}
+.startpage[data-bookmarks="true"] .startpage-category .startpage-link:focus-visible {
+  outline: 2px solid var(--tab-flavour);
+}
+.startpage[data-bookmarks="true"] .bookmark-category-heading:has(.wv-views) {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.startpage[data-bookmarks="true"] .bookmark-category-heading:has(.wv-views) h2 {
+  max-width: 100%;
+}
+@media (max-width: 1060px) {
+  .wv-counts {
+    display: none;
+  }
+  .wv-pins {
+    max-width: 19%;
+  }
+}
+@media (max-width: 760px) {
+  .wv-bar-edit span {
+    display: none;
+  }
+  .dock-topbar:has(.wv-pins) {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dock-topbar:has(.wv-pins) > * {
+    flex-shrink: 0;
+  }
+  .dock-topbar .wv-pins {
+    max-width: 145px;
+  }
+  .startpage[data-bookmarks="true"] .startpage-heading {
+    padding-block-end: 9px;
+    margin-block-end: 10px;
+  }
+}
+.wv-quick > button.statusbar-widget {
+  min-width: 24px;
+  padding: 4px;
+  color: var(--tab-flavour);
+}
+.footer-tabs-item > .wv-tasks {
+  margin-inline-start: 5px;
+}
+@media (max-width: 520px) {
+  .dock-topbar:has(.wv-quick) .dock-views button {
+    padding-inline: 4px;
+  }
+  .dock-topbar:has(.wv-quick) .dock-actions button {
+    padding-inline: 3px;
+    gap: 1px;
+  }
+}
+@media (max-width: 370px) {
+  .dock-topbar:has(.wv-quick) .dock-actions button {
+    font-size: 10px;
+  }
+  .dock-topbar:has(.wv-quick) .dock-views button {
+    font-size: 11px;
+  }
+}

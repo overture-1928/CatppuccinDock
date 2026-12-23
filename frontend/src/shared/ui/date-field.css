@@ -1,0 +1,83 @@
+.dock-date {
+  position: relative; display: inline-flex; vertical-align: middle;
+  min-width: 0; max-width: 100%; width: 100%; align-items: center;
+}
+.dock-date > input[type] { min-width: 0; width: 100%; margin:0; }
+.dock-date > input[type]::-webkit-calendar-picker-indicator { display:none; }
+.dock-date:has(button) > input[type] { padding-inline-end:34px !important; }
+.dock-date > button[type=button][aria-expanded] {
+  position:absolute; inset-inline-end:4px; top:50%; transform:translateY(-50%);
+  display:flex; align-items:center; justify-content:center; flex:none;
+  min-width:0; width:28px; height:28px; min-height:0; margin:0; padding:0;
+  border:0; color:var(--subtext); background:transparent; border-radius:7px; cursor:pointer;
+}
+.dock-date > button[type=button][aria-expanded]:is(:hover,[aria-expanded=true]) {
+  color:var(--accent); background:var(--option-hover);
+}
+.dock-date > button svg { width:15px; height:15px; }
+.dock-date-panel {
+  position:fixed; inset:auto; z-index:1500; width:min(302px,100vw - 20px); padding:10px; margin:0;
+  border-radius:14px; border:1px solid var(--control-border); color:var(--text);
+  background:var(--surface); box-shadow:var(--menu-shadow); overflow:auto;
+  scrollbar-width:thin; overscroll-behavior:contain;
+  font:500 13px/1.4 "Roboto","Noto Sans KR",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.dock-date-panel::backdrop { background:transparent; }
+.dock-date-panel .date-heading, .dock-date-panel .date-presets {
+  display:flex; gap:5px; align-items:center; justify-content:space-between;
+}
+.dock-date-panel .date-heading { margin-bottom:4px; }
+.dock-date-panel .date-presets { margin-top:7px; padding-top:8px; border-top:1px solid var(--border); }
+.dock-date-panel .date-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; }
+.dock-date-panel .date-days span { color:var(--subtext); font-size:11px; text-align:center; padding:4px 0; }
+.dock-date-panel[popover] > div > button[type=button] {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:0; min-height:0; width:auto; height:32px; padding:0; margin:0;
+  font:inherit; font-variant-numeric:tabular-nums; color:var(--text); background:none;
+  border:1px solid transparent; border-radius:8px; cursor:pointer; transition:none;
+}
+.dock-date-panel[popover] > .date-heading > button[type=button] { width:32px; }
+.dock-date-panel[popover] > .date-presets > button[type=button] {
+  flex:1; font-size:12px; color:var(--subtext); background:var(--control-bg);
+}
+.dock-date-panel[popover] > div > button[data-adjacent=true] { color:var(--muted); }
+.dock-date-panel[popover] > div > button[aria-current=date] { border-color:var(--accent); }
+.dock-date-panel[popover] > div > button[type=button]:enabled:hover {
+  color:var(--accent); background:var(--option-hover);
+}
+.dock-date-panel[popover] > div > button[type=button][aria-pressed=true] {
+  font-weight:700; background:var(--accent); color:var(--on-accent);
+}
+.dock-date-panel[popover] > div > button[type=button]:focus-visible {
+  outline:2px solid var(--accent); outline-offset:0;
+}
+.dock-date-panel[popover] > div > button[type=button]:disabled { opacity:.35; cursor:default; }
+@media(max-height:400px) {
+  .dock-date-panel { padding:6px; }
+  .dock-date-panel[popover] > div > button[type=button] { height:27px; }
+}
+@media (forced-colors:active) {
+  .dock-date-panel button[aria-pressed=true] { outline:2px solid Highlight; }
+}
+
+.dock-date-panel .date-time { display:flex; align-items:center; justify-content:center; gap:5px; padding:6px 0; }
+.dock-date-panel .date-days + .date-time { border-top:1px solid var(--border); margin-top:6px; padding-top:10px; }
+.dock-date-panel[popover] .date-time input {
+  color:var(--text); font:inherit; font-size:17px; font-weight:600;
+  width:52px; min-width:0; max-width:22%; height:40px; min-height:0;
+  background:var(--control-bg); border:1px solid var(--control-border);
+  border-radius:9px; text-align:center; padding:0; margin:0; font-variant-numeric:tabular-nums;
+}
+.dock-date-panel .date-time input[aria-invalid=true] { border-color:var(--red); }
+.dock-date-panel[popover] > .date-time > button[type=button] { margin-inline-start:8px; padding:0 8px; color:var(--accent); }
+.dock-date-panel[popover] > .date-presets > button.date-apply[type=button] { color:var(--on-accent); background:var(--accent); }
+.dock-date-panel[popover] > .date-presets > button.date-apply[type=button]:hover { filter:brightness(1.08); }
+.dock-date-panel[popover] > small { display:block; text-align:center; color:var(--red); }
+.month-picker[popover] :is(.year-step,.month-choices) button {
+  display:flex; align-items:center; justify-content:center; padding:0; min-width:0;
+  border:0; background:transparent; color:var(--text); cursor:pointer;
+  width:auto; height:38px; font:inherit; border-radius:9px;
+}
+.month-picker[popover] :is(.year-step,.month-choices) button:enabled:hover { background:var(--option-hover); }
+.month-picker[popover] .month-choices button[aria-pressed=true]:enabled { color:var(--on-accent); background:var(--accent); }

@@ -165,11 +165,27 @@ def run_check(monitor_id,force=False):
         row.checking_until = lease
         row.next_check=now+max(row.interval,60)
     with check_slots:
+        started = time.monotonic()
         result=check_url(url,private)
+        elapsed = round((time.monotonic() - started) * 1000)
     with SessionLocal.begin() as db:
         row=db.scalar(select(ServiceMonitor).where(ServiceMonitor.id==monitor_id).with_for_update())
         if not row or row.revision!=revision or row.checking_until != lease:return
         row.state=result['state'];row.http_status=result['http_status'];row.detail=result['detail'];row.checked_at=time.time()
+        sample = {'at': row.checked_at, 'state': 'up' if row.state == 'auth' else row.state,
+                  'code': row.http_status, 'ms': elapsed, 'detail': row.detail}
+        row.history = [*(row.history or [])[-29:], sample]
+        from app.db.models import MonitorRollup
+        rollup = db.get(MonitorRollup, row.id)
+        if not rollup:
+            rollup = MonitorRollup(monitor_id=row.id)
+            db.add(rollup)
+        hours = rollup.hours if rollup.revision == row.revision else {}
+        hour = int(row.checked_at // 3600) * 3600
+        total, failures, latency = hours.get(str(hour), (0, 0, 0))
+        rollup.revision = row.revision
+        rollup.hours = {**{t:v for t,v in hours.items() if int(t)>hour-93*86400},
+                        str(hour): [total+1, failures+int(sample["state"]=="down"), latency+elapsed]}
         row.checking_until = 0
         row.next_check = row.checked_at + max(row.interval, 60)
         # Authentication responses are online; avoid repeatedly hitting login gates.

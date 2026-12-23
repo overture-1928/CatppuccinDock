@@ -1,0 +1,33 @@
+.dock-suggestions {
+  --picker-limit:min(264px,42dvh);
+  position:fixed;
+  inset:auto;
+  z-index:1100;
+  width:min(max(205px, var(--picker-width, 240px)), 100vw - 20px);
+  margin:0;
+  padding:5px;
+  color:var(--text);
+  background:var(--surface);
+  box-shadow:var(--menu-shadow);
+  border:1px solid var(--control-border);
+  border-radius:12px;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.dock-suggestions::backdrop { background:transparent; }
+.dock-suggestions > [role=option] {
+  display:flex;
+  align-items:center;
+  padding:8px 10px;
+  min-height:36px;
+  overflow-wrap:anywhere;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.5;
+  border-radius:8px;
+  cursor:pointer;
+}
+.dock-suggestions > [role=option]:is(:hover,[aria-selected=true]) {
+  background:var(--option-hover);
+  color:var(--accent);
+}

@@ -6,6 +6,15 @@
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
+  "share_target": {
+    "action": "./receive",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title", "text": "text", "url": "url",
+      "files": [{"name": "files", "accept": ["image/*", "audio/*", "video/*", "text/*", "application/pdf", "application/zip", "application/epub+zip", "application/json"]}]
+    }
+  },
   "display": "standalone",
   "background_color": "#181825",
   "theme_color": "#181825",

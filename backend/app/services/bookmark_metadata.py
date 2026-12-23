@@ -47,12 +47,18 @@ def suggest_icon(url, title=''):
 
 
 def public_title(url):
+    return public_document(url, feed=False)
+
+
+def public_document(url, *, feed, article=False):
     deadline = time.monotonic()+8
     for _ in range(3):
         parsed = urlsplit(url)
         if parsed.scheme not in ('http','https') or not parsed.hostname or parsed.username or parsed.password:
             raise ValueError('Invalid preview URL')
         port = parsed.port or (443 if parsed.scheme=='https' else 80)
+        if feed and (port not in (80, 443) or parsed.username is not None):
+            raise ValueError('Invalid feed URL')
         addresses = safe_addresses(parsed.hostname, port, False)
         remaining = deadline-time.monotonic()
         if remaining <= 0: raise ValueError('Preview timed out')
@@ -65,12 +71,19 @@ def public_title(url):
             path = safe_request_target(parsed.path, parsed.query)
             connection.putrequest('GET',path,skip_host=True,skip_accept_encoding=True)
             connection.putheader('Host',host);connection.putheader('User-Agent','CatppuccinDock-Preview/1.0')
-            connection.putheader('Accept','text/html');connection.putheader('Connection','close');connection.endheaders()
+            connection.putheader('Accept','application/rss+xml, application/atom+xml, application/xml, text/xml' if feed and not article else 'text/html');connection.putheader('Connection','close');connection.endheaders()
             response = connection.getresponse()
             if response.status in (301,302,303,307,308):
                 location = response.getheader('Location')
                 if not location: raise ValueError('Missing redirect')
                 url = urljoin(url,location); continue
+            if feed:
+                if response.status != 200:
+                    raise ValueError('Invalid feed response')
+                body = response.read(1048577)
+                if len(body) > 1048576:
+                    raise ValueError('Feed too large')
+                return body, url
             if response.status != 200 or 'text/html' not in response.getheader('Content-Type','').lower(): raise ValueError('No HTML title')
             body = response.read(131072)
             match = re.search(r'charset=["\s]*([a-zA-Z0-9_-]+)',response.getheader('Content-Type',''))

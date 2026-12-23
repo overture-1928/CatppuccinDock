@@ -1,0 +1,18 @@
+.editor-dialog.at-confirm[open] {
+  display:grid; gap:16px; padding:22px;
+  width:min(400px,92vw); max-height:min(88svh,100dvh - 20px); overflow:auto;
+  color:var(--text); background:var(--surface); border-radius:16px;
+  border:1px solid var(--control-border); box-shadow:var(--dialog-shadow);
+}
+.editor-dialog.at-confirm .card-heading { gap:9px; margin:0; }
+.at-confirm .card-heading > svg { color:var(--accent); }
+.at-confirm .card-heading h2 { flex:1; font-size:17px; }
+.at-confirm p { white-space:pre-line; line-height:1.7; margin:0; overflow-wrap:anywhere; font-size:14px; color:var(--subtext); }
+.at-confirm .inline-actions { justify-content:flex-end; padding-top:3px; }
+.at-confirm .inline-actions button { min-width:76px; }
+
+.at-confirm .at-type, .at-confirm .at-type label { display:grid; min-width:0; gap:10px; }
+.at-confirm .at-type code { display:block; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--accent); padding:10px 12px; background:var(--option-hover); border-radius:9px; }
+.at-confirm .at-type label { color:var(--subtext); font-size:13px; }
+.at-confirm .at-type input { width:100%; min-width:0; padding:10px; border-radius:9px; background:var(--control-bg); border:1px solid var(--control-border); color:var(--text); }
+.at-confirm .at-type input[aria-invalid=true] { border-color:var(--peach); }

@@ -30,6 +30,9 @@ def record_attempt(request: Request, scope='login'):
     client = scope + ':' + token_hash(client_ip)
     now = time.time()
     with SessionLocal.begin() as db:
+        if db.get_bind().dialect.name == "postgresql":
+            # Serialize the counter check across API processes for this client and scope.
+            db.execute(select(func.pg_advisory_xact_lock(80902028, func.hashtext(client))))
         db.execute(delete(LoginAttempt).where(LoginAttempt.created_at < now - 900))
         count = db.scalar(select(func.count()).select_from(LoginAttempt).where(LoginAttempt.client == client))
         if count >= 10:
@@ -81,6 +84,7 @@ def create_session(request, response, user_id):
         now = time.time()
         db.add(LoginSession(token_hash=token_hash(token), user_id=user_id, created_at=now,
                             last_seen_at=now, expires_at=now + SESSION_SECONDS, **session_metadata(request)))
+    request.state.audit_actor = user_id
     response.set_cookie(COOKIE_NAME, token, max_age=SESSION_SECONDS, **cookie_options())
     response.delete_cookie(MFA_COOKIE, path='/')
 

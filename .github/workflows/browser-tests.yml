@@ -7,10 +7,14 @@ permissions:
   contents: read
 
 jobs:
-  browser:
-    name: Chromium with PostgreSQL and Garage
+  suites:
+    name: Chromium ${{ matrix.suite }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [bookmarks, companion, dock, enterprise, horizon, portal, workspace, remaining]
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,11 +33,41 @@ jobs:
           npm ci
           npx --no-install playwright install --with-deps chromium
       - name: Run isolated browser tests
-        run: python3 scripts/run_e2e.py
-      - name: Save failure traces and screenshots
+        run: python3 scripts/run_e2e.py --suite "${{ matrix.suite }}"
+      - name: Exercise failover, recovery and authenticated traffic
+        if: matrix.suite == 'enterprise'
+        run: python3 scripts/rehearse_release.py --report "$RUNNER_TEMP/rehearsal.json"
+      - name: Recover from a stopped installation into clean storage
+        if: matrix.suite == 'enterprise'
+        run: python3 scripts/rehearse_site.py --report "$RUNNER_TEMP/site-recovery.json"
+      - name: Save release rehearsal results
+        if: always() && matrix.suite == 'enterprise'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-rehearsal
+          path: |
+            ${{ runner.temp }}/rehearsal.json
+            ${{ runner.temp }}/site-recovery.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Save disposable container status
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-test-failures
-          path: frontend/test-results/
+          name: browser-test-failures-${{ matrix.suite }}
+          path: frontend/test-results/${{ matrix.suite }}/stack-status.txt
+          if-no-files-found: ignore
           retention-days: 7
+
+  # Preserve the existing required check name on protected branches.
+  browser:
+    name: Chromium with PostgreSQL and Garage
+    needs: suites
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every browser suite to pass
+        env:
+          SUITES_RESULT: ${{ needs.suites.result }}
+        run: test "$SUITES_RESULT" = success

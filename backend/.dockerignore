@@ -3,6 +3,10 @@
 !Dockerfile
 !.dockerignore
 !requirements.txt
+!pillow-build.txt
+!install-dependencies.sh
+!patches/
+!patches/pillow-13.0.0-imagemath.patch
 !app/
 !app/**
 !tests/

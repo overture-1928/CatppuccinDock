@@ -39,7 +39,7 @@ test.beforeEach(async ({page},testInfo) => {
       return route.fulfill({json:{...row,data:fixtureData,checked_at:Date.now()/1000,next_check:Date.now()/1000+60,error:''}});
     }
     if (path.endsWith('/resource')) {
-      return route.fulfill({json:{resource:fixtureData.guests[0],snapshots:[{name:'before'}],actions:['shutdown','snapshot']}});
+      return route.fulfill({json:{resource:fixtureData.guests[0],snapshots:[{name:'before'}],actions:['shutdown','snapshot','cpu','onboot']}});
     }
     if (path.endsWith('/intents')) {
       operations.push(route.request().postDataJSON());
@@ -54,6 +54,7 @@ test.beforeEach(async ({page},testInfo) => {
 });
 
 test.afterEach(async ({page}) => {
+  await page.unrouteAll({behavior:'wait'});
   for (const id of connectionIds) await page.request.delete(`${root}/${id}`,{headers});
   if (bookmark?.id) await page.request.delete(`/api/bookmarks/${bookmark.id}`,{headers});
   expect(pageErrors).toEqual([]);
@@ -73,7 +74,7 @@ async function panel(page) {
   return dialog;
 }
 
-test('connection editor saves private bindings and renders a separate badge without changing the panel ratio',async ({page}) => {
+test('connection editor saves private bindings and renders a separate badge inside the growing bookmark panel',async ({page}) => {
   await page.goto('/admin/?section=proxmox');
   await page.getByRole('button',{name:'Proxmox 추가',exact:true}).click();
   const editor = page.getByRole('dialog',{name:'Proxmox 추가',exact:true});
@@ -90,8 +91,15 @@ test('connection editor saves private bindings and renders a separate badge with
   await expect(dialog.getByText('1/2 가동',{exact:true})).toBeVisible();
   await dialog.getByRole('button',{name:'Proxmox 패널 닫기',exact:true}).click();
   await expect(page.getByRole('link',{name:bookmark.name,exact:true})).toHaveAttribute('href','https://pve.example.test:8006/');
-  const ratio = await page.locator('.startpage-panel').evaluate(element => element.clientWidth/element.clientHeight);
-  expect(Math.abs(ratio-8/3)).toBeLessThan(.05);
+  const panelBox = await page.locator('.startpage-panel').boundingBox();
+  const artBox = await page.locator('.startpage-art').boundingBox();
+  const main = page.locator('.startpage-main');
+  expect(panelBox.width).toBeCloseTo(1440 * .84, 1);
+  expect(artBox.width).toBeCloseTo((panelBox.width - 2) * .3, 1);
+  expect(panelBox.height).toBeGreaterThanOrEqual(panelBox.width * 3 / 8 - 1);
+  expect(await main.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
+  const badge = page.locator('.pve-linked-bookmark');
+  expect((await badge.boundingBox()).height).toBe((await page.locator('.startpage-links a.startpage-link').first().boundingBox()).height);
 });
 
 test('drawer cards reorder by drag and keyboard and persist widths visibility and metrics',async ({page}) => {
@@ -121,6 +129,7 @@ test('drawer cards reorder by drag and keyboard and persist widths visibility an
   expect(saved.config.metrics).toContain('cpu');
   await page.reload();
   await page.getByRole('button',{name:'Browser PVE Proxmox 상세 정보 열기',exact:true}).click();
+  await expect(page.locator('.pve-drawer [data-sort-id=nodes]')).toBeVisible();
   await expect(page.locator('.pve-drawer [data-sort-id=storage]')).toHaveCount(0);
 });
 
@@ -141,6 +150,19 @@ test('resource menu shows only offered actions and requires target confirmation 
   expect(operations[1].confirmation).toBe('100');
 });
 
+test('numeric control preview sends a structured value and waits for confirmation', async ({ page }) => {
+  await seed(page);
+  const dialog = await panel(page);
+  await dialog.getByRole('button', { name: /Media VM/ }).click();
+  const control = dialog.getByRole('region', { name: '리소스 관리' });
+  await control.getByRole('combobox', { name: 'Proxmox 작업' }).click();
+  await page.getByRole('option', { name: 'CPU 코어 변경' }).click();
+  await control.getByRole('spinbutton').fill('4');
+  await control.getByRole('button', { name: '작업 확인' }).click();
+  await expect(control.getByRole('button', { name: '실행', exact: true })).toBeDisabled();
+  expect(operations).toEqual([{ resource: 'qemu/100', action: 'cpu', parameters: { value: 4 } }]);
+});
+
 test('drawer fits mobile and backdrop text drag does not dismiss it',async ({page}) => {
   await seed(page);const dialog = await panel(page);
   const title = await dialog.getByRole('heading',{name:'Browser PVE',exact:true}).boundingBox();
@@ -152,4 +174,49 @@ test('drawer fits mobile and backdrop text drag does not dismiss it',async ({pag
   await expect(dialog).toBeVisible();
   expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
   await page.keyboard.press('Escape');await expect(dialog).not.toBeVisible();
+});
+
+test('unbound dashboard widgets share a server refresh and open the confirmed control panel', async ({ page }) => {
+  const connection = await page.request.post(root, { headers, data: {
+    name: 'Dashboard PVE', base_url: 'https://pve.example.test:8006', token_id: 'dock@pve!browser',
+    token: 'browser-fixture-token', controls: true, bookmark_ids: [],
+  } });
+  expect(connection.status()).toBe(200);
+  const { id } = await connection.json();
+  connectionIds.push(id);
+  const path = '/api/dashboard/layout';
+  const original = await (await page.request.get(path)).json();
+  const widgets = ['cpu', 'memory', 'vm'].map((key, index) => ({
+    widget_type: 'proxmox.' + key, integration_id: id,
+    layout: { x: index * 4, y: 0, w: 4, h: 4 },
+  }));
+  const saved = await page.request.put(path, { headers, data: {
+    revision: original.revision, widgets: [...original.widgets, ...widgets],
+  } });
+  expect(saved.ok()).toBe(true);
+  const { revision } = await saved.json();
+  try {
+    const refreshes = [];
+    page.on('request', req => {
+      if (req.url().endsWith('/' + id + '/refresh')) refreshes.push(req);
+    });
+    await page.goto('/');
+    await page.getByRole('group', {name:'독 보기'}).getByRole('button', {name:/위젯/}).click();
+    const dashboard = page.getByRole('region', { name: '대시보드 위젯' });
+    await expect(dashboard.getByText('25%', { exact: true })).toBeVisible();
+    await expect(dashboard.getByText('50%', { exact: true })).toBeVisible();
+    await expect(dashboard.getByText('Media VM', { exact: true })).toHaveCount(0);
+    await dashboard.getByRole('button',{name:'가상 머신 상세 보기'}).click();
+    const detail = page.getByRole('dialog',{name:'가상 머신 상세 정보'});
+    await expect(detail.getByText('Media VM', { exact: true })).toBeVisible();
+    expect(refreshes).toHaveLength(1);
+    await detail.getByRole('button', { name: 'Dashboard PVE 상세 정보 열기' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Dashboard PVE' });
+    await dialog.getByRole('button', { name: /Media VM/ }).click();
+    await expect(dialog.getByRole('region', { name: '리소스 관리' })).toBeVisible();
+    expect(operations).toEqual([]);
+  } finally {
+    const restored = await page.request.put(path, { headers, data: { revision, widgets: original.widgets } });
+    expect(restored.ok()).toBe(true);
+  }
 });

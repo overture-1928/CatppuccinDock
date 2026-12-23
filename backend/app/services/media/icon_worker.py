@@ -19,9 +19,7 @@ def normalize(raw):
     Image.MAX_IMAGE_PIXELS = 16_777_216
     warnings.simplefilter('error', Image.DecompressionBombWarning)
     try:
-        image = Image.open(BytesIO(raw))
-        if image.format not in ('PNG', 'JPEG', 'WEBP', 'GIF', 'ICO'):
-            raise ValueError('Unsupported icon format')
+        image = Image.open(BytesIO(raw), formats=('PNG', 'JPEG', 'WEBP', 'GIF', 'ICO'))
     except Image.UnidentifiedImageError:
         from defusedxml import ElementTree
         from cairosvg.surface import PNGSurface
@@ -32,7 +30,7 @@ def normalize(raw):
         # Inline shapes/gradients and references within this document still work.
         raster = PNGSurface.convert(bytestring=raw, unsafe=False, url_fetcher=deny_resource,
                                     output_width=SIDE, output_height=SIDE)
-        image = Image.open(BytesIO(raster))
+        image = Image.open(BytesIO(raster), formats=('PNG',))
     if image.width > 8192 or image.height > 8192 or image.width * image.height > 16_777_216:
         raise ValueError('Image dimensions too large')
     image.seek(0)

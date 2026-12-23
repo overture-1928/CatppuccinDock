@@ -40,7 +40,7 @@ class VisibleMonitorTests(unittest.TestCase):
         self.add_monitor(links[1], state='up', checked_at=now-86400, next_check=0)
         self.add_monitor(links[2], state='up', checked_at=now, next_check=now+300)
         self.add_monitor(links[3], enabled=False)
-        with patch('app.api.monitoring.queue_checks', return_value={stale: Future()}) as queue:
+        with patch('app.modules.monitoring.router.queue_checks', return_value={stale: Future()}) as queue:
             response = self.refresh([links[i]['id'] for i in (0, 2, 3)])
             self.assertEqual(response.status_code, 200, response.text)
             result = response.json(); queue.assert_called_once_with({stale})
@@ -50,6 +50,32 @@ class VisibleMonitorTests(unittest.TestCase):
             cached = self.client.get('/api/bookmark-status').json()
             self.assertEqual(cached[links[1]['id']]['state'], 'up')
             self.assertEqual(cached[links[0]['id']]['checked_at'], now-86400)
+
+    def test_bookmark_history_is_read_only_and_limited_to_recent_observations(self):
+        self.setup_owner()
+        link, disabled = self.links()[:2]
+        self.add_monitor(disabled, enabled=False)
+        path = '/api/bookmark-status/' + link['id'] + '/history'
+        self.assertEqual(self.client.get(path).status_code, 404)
+        self.assertEqual(self.client.get('/api/bookmark-status/' + disabled['id'] + '/history').status_code, 404)
+        mid = self.add_monitor(link, interval=120)
+        self.assertEqual(self.client.get(path).json(), {'interval':120, 'samples':[]})
+        with SessionLocal.begin() as db:
+            row = db.get(ServiceMonitor, mid)
+            row.checked_at = 35
+            row.http_status = 403
+            row.history = [{'at':i, 'state':'auth', 'ms':100+i, 'code':403,
+                            'detail':'internal probe detail'} for i in range(1,36)]
+        with patch('app.modules.monitoring.router.queue_checks') as queue:
+            result = self.client.get(path).json()
+            self.assertEqual(len(result['samples']), 30)
+            self.assertEqual(result['samples'][0]['at'], 6)
+            self.assertEqual(result['samples'][-1], {'state':'up','ms':135,'at':35,'code':403})
+            self.assertNotIn('check_url', result)
+            status = self.client.get('/api/bookmark-status').json()[link['id']]
+            self.assertEqual((status['elapsed_ms'], status['http_status']), (135,403))
+            queue.assert_not_called()
+        self.assertEqual(TestClient(app).get(path).status_code, 401)
 
     def test_members_can_refresh_owned_links_but_not_foreign_disabled_or_revoked_shared_links(self):
         self.setup_owner(); owner_link = self.links()[0]; self.add_monitor(owner_link)
@@ -62,11 +88,15 @@ class VisibleMonitorTests(unittest.TestCase):
             db.add(shared); db.flush(); sid = shared.id
             db.add(SharedPlacement(bookmark_id=own['id'], link_id=sid))
         mid = self.add_monitor({**own, 'url':'https://new-shared.test/'})
-        with patch('app.api.monitoring.queue_checks', return_value={mid:Future()}) as queue:
+        with patch('app.modules.monitoring.router.queue_checks', return_value={mid:Future()}) as queue:
             result = self.refresh([own['id'], owner_link['id'], 'missing'], member).json()
             queue.assert_called_once_with({mid}); self.assertEqual(set(result['statuses']), {own['id']})
+        path = '/api/bookmark-status/' + own['id'] + '/history'
+        self.assertEqual(member.get(path).status_code, 200)
+        self.assertEqual(member.get('/api/bookmark-status/' + owner_link['id'] + '/history').status_code, 404)
         with SessionLocal.begin() as db: db.get(SharedLink, sid).published = False
-        with patch('app.api.monitoring.queue_checks') as queue:
+        self.assertEqual(member.get(path).status_code, 404)
+        with patch('app.modules.monitoring.router.queue_checks') as queue:
             self.assertEqual(self.refresh([own['id'], owner_link['id']], member).json(), {'statuses':{},'refreshing':False})
             queue.assert_not_called()
         self.assertEqual(TestClient(app).post('/api/bookmark-status/refresh', json={'bookmark_ids':[own['id']]}, headers=HEADERS).status_code, 401)

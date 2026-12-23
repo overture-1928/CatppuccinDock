@@ -4,11 +4,67 @@ import uuid
 
 from sqlalchemy import inspect, select, text, update
 
-from app.db.models import Bookmark, LegacySession, LoginSession, Migration, Owner, Setting, User
+from app.db.models import Bookmark, LegacySession, LoginSession, Migration, Owner, Setting, Tab, User, WidgetInstance
+from app.dashboard.layouts import detach_tabs
 from app.db.session import Base, SessionLocal, engine
 from app.services.portal import default_config, seed_portal
 from app.services.oidc import seed_configuration
 from copy import deepcopy
+
+
+# This list is also used for downgrade. Only known application identifiers
+# enter the DDL. Never rewrite an already converted table on worker startup.
+LEGACY_JSON = {
+    'dock_settings': ('value',),
+    'dock_personal_preferences': ('values',),
+    'dock_background_images': ('source',),
+    'dock_proxy_sources': ('custom_api',),
+    'dock_proxy_previews': ('entries',),
+    'dock_trash': ('snapshot',),
+    'dock_proxy_sync': ('baseline', 'inventory'),
+    'dock_footer_metrics': ('config', 'result'),
+    'dock_service_integrations': ('config', 'result'),
+}
+
+
+def convert_documents(connection, *, downgrade=False):
+    if connection.dialect.name != 'postgresql':
+        return
+    source, target = ('JSONB', 'JSON') if downgrade else ('JSON', 'JSONB')
+    inspector = inspect(connection)
+    for table, fields in LEGACY_JSON.items():
+        columns = {c['name']: c for c in inspector.get_columns(table)}
+        changes = []
+        for name in fields:
+            column = columns[name]
+            if str(column['type']) == target:
+                continue
+            if str(column['type']) != source or column['default'] is not None:
+                raise RuntimeError(f'Unexpected type or server default on {table}.{name}')
+            changes.append(f'ALTER COLUMN "{name}" TYPE {target} USING "{name}"::{target}')
+        if changes:
+            connection.execute(text(f'ALTER TABLE "{table}" ' + ', '.join(changes)))
+
+
+def upgrade_dashboard(connection):
+    table = WidgetInstance.__table__
+    columns = inspect(connection).get_columns(table.name)
+    if not next(col['nullable'] for col in columns if col['name'] == 'tab_id'):
+        if connection.dialect.name == 'postgresql':
+            connection.execute(text('ALTER TABLE dock_widget_instances ALTER COLUMN tab_id DROP NOT NULL'))
+        elif connection.dialect.name == 'sqlite':
+            # SQLite cannot relax a column constraint in place.
+            connection.execute(text('CREATE TEMP TABLE old_widgets AS SELECT * FROM dock_widget_instances'))
+            table.drop(connection)
+            table.create(connection)
+            connection.execute(text('INSERT INTO dock_widget_instances SELECT * FROM old_widgets'))
+            connection.execute(text('DROP TABLE old_widgets'))
+    owners = connection.scalars(select(WidgetInstance.user_id).where(WidgetInstance.tab_id.is_not(None)).distinct())
+    for owner in owners:
+        rows = connection.execute(select(table.c.id, table.c.layout, table.c.tab_id).where(table.c.user_id == owner)).mappings()
+        tabs = connection.execute(select(Tab.id, Tab.position).where(Tab.user_id == owner)).mappings()
+        for item in detach_tabs([dict(row) for row in rows], tabs):
+            connection.execute(table.update().where(table.c.id == item['id']).values(tab_id=None, layout=item['layout']))
 
 
 def migrate():
@@ -17,6 +73,14 @@ def migrate():
         if engine.dialect.name == "postgresql":
             connection.execute(text("SELECT pg_advisory_xact_lock(80902026)"))
         Base.metadata.create_all(connection)
+        task_columns = {column['name'] for column in inspect(connection).get_columns('dock_today_tasks')}
+        if 'due' not in task_columns:
+            connection.execute(text('ALTER TABLE dock_today_tasks ADD COLUMN due VARCHAR(10)'))
+        if 'important' not in task_columns:
+            connection.execute(text('ALTER TABLE dock_today_tasks ADD COLUMN important BOOLEAN NOT NULL DEFAULT false'))
+        if 'history' not in {column['name'] for column in inspect(connection).get_columns('dock_service_monitors')}:
+            kind = 'JSONB' if connection.dialect.name == 'postgresql' else 'JSON'
+            connection.execute(text(f'ALTER TABLE dock_service_monitors ADD COLUMN history {kind}'))
         session_columns = {column['name']: column for column in inspect(connection).get_columns('dock_user_sessions')}
         for name, definition in (
             ('public_id', 'VARCHAR(36)'),
@@ -52,6 +116,8 @@ def migrate():
             connection.execute(text("ALTER TABLE dock_mfa_challenges ADD COLUMN auth_method VARCHAR(16) NOT NULL DEFAULT 'local'"))
         if 'background_id' not in {column['name'] for column in inspect(connection).get_columns('dock_tabs')}:
             connection.execute(text('ALTER TABLE dock_tabs ADD COLUMN background_id VARCHAR(36) REFERENCES dock_background_images(id)'))
+        convert_documents(connection)
+        upgrade_dashboard(connection)
         with SessionLocal(bind=connection, join_transaction_mode="create_savepoint") as db:
             if not db.get(Migration, "multiuser-v1"):
                 owner = db.get(Owner, 1)

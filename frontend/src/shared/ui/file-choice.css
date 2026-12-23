@@ -1,0 +1,22 @@
+:is(.ws,.backup-file) .mini-file { display:flex; align-items:center; gap:5px; }
+:is(.ws,.backup-file) .mini-file label {
+  position:relative; display:flex; align-items:center; flex:1;
+  border:1px dashed var(--control-border); border-radius:8px;
+  background:var(--control-bg); min-height:36px; padding:6px 9px;
+}
+.mini-file label span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.mini-file svg { flex:none; color:var(--active-text,var(--accent)); }
+:is(.ws,.backup-file) .mini-file label:is(:focus-within,:hover) {
+  border-color:var(--active-text,var(--accent)); color:var(--text); background:var(--wash);
+}
+:is(.ws,.backup-file) .mini-file input {
+  position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; padding:0;
+}
+:is(.ws,.backup-file) .mini-file[data-drag=true] label {
+  border-color:var(--active-text,var(--accent)); color:var(--text); background:var(--wash);
+}
+:is(.ws,.backup-file) .mini-file label { min-width:0; gap:8px; flex-direction:row; align-items:center; cursor:pointer; }
+:is(.ws,.backup-file) .mini-file label span { min-width:0; }
+:is(.ws,.backup-file) .mini-file label small { margin-inline-start:auto; color:var(--active-text,var(--accent)); flex:none; }
+:is(.ws,.backup-file) .mini-file label:focus-within { outline:2px solid var(--active-text,var(--accent)); outline-offset:2px; }
+:is(.ws,.backup-file) .mini-file button { flex:none; }

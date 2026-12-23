@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { isCodeServerProxy, retireProxyPwa } from '../src/lib/pwaPolicy.js';
+import { isCodeServerProxy, retireProxyPwa } from '../src/shared/lib/pwaPolicy.js';
 const manifest = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest',import.meta.url)));
 test('installable manifest resolves start, scope and icons within direct and proxy paths', () => {
   for (const base of ['https://portal.test/','https://portal.test/proxy/8090/']) {

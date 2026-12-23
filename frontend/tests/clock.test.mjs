@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatClock, formatDate } from '../src/lib/clock.js';
+import { formatClock, formatDate } from '../src/shared/lib/clock.js';
 
 test('clock uses selected timezone and explicit AM/PM or 24-hour format', () => {
   const date = new Date('2026-10-20T09:30:00Z');

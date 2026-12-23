@@ -85,6 +85,56 @@ class Operations(unittest.TestCase):
         exported=self.client.get('/api/browser-bookmarks/export')
         self.assertIn('A &amp; B',exported.text);self.assertNotIn('javascript:',exported.text)
         self.assertIn('attachment',exported.headers['content-disposition'])
+    def test_browser_import_skips_empty_folders_and_can_pick_the_later_duplicate(self):
+        self.setup_owner()
+        html = ('<DL><H3>First</H3><DL><A HREF="https://b.test/">B</A></DL>'
+                '<H3>Second</H3><DL><A HREF="https://b.test/">Keep me</A></DL></DL>')
+        def apply(ids):
+            plan = self.client.post('/api/browser-bookmarks/preview', json={'html':html}, headers=HEADERS).json()
+            return self.client.post('/api/browser-bookmarks/import', headers=HEADERS, json={
+                'preview_id':plan['preview_id'], 'selected_ids':ids}).json()
+        self.assertEqual(apply([])['added'], 0)
+        self.assertFalse(any(t['name']=='브라우저 북마크' for t in self.client.get('/api/portal').json()['tabs']))
+        self.assertEqual(apply(['1'])['added'], 1)
+        self.assertEqual(apply(['0'])['duplicates'], 1)
+        tab = next(t for t in self.client.get('/api/portal').json()['tabs'] if t['name']=='브라우저 북마크')
+        self.assertEqual([c['name'] for c in tab['categories']], ['Second'])
+        self.assertEqual(tab['categories'][0]['links'][0]['name'], 'Keep me')
+
+    def test_import_existing_destination_scopes_undo_and_preserves_browser_sync(self):
+        self.setup_owner()
+        member,_ = self.member()
+        portal = lambda: self.client.get('/api/portal').json()['tabs']
+        first = portal()[0]['categories'][0]
+        foreign = member.get('/api/portal').json()['tabs'][0]['categories'][0]
+        def prepare():
+            markup = '<DL><H3>Source</H3><DL><A HREF="https://paste.test/">Paste</A></DL></DL>'
+            plan = self.client.post('/api/browser-bookmarks/preview',json={'html':markup},headers=HEADERS).json()
+            self.assertIn(first['id'], {c['id'] for c in plan['destinations']})
+            self.assertNotIn(foreign['id'], {c['id'] for c in plan['destinations']})
+            return dict(preview_id=plan['preview_id'], category_id=first['id'], selected_ids=['0'])
+        def apply(payload):
+            return self.client.post('/api/browser-bookmarks/import',json=payload,headers=HEADERS)
+        before = portal()
+        payload = prepare()
+        self.assertEqual(apply(dict(payload,category_id=foreign['id'])).status_code,409)
+        self.assertEqual(apply(dict(payload,selected_ids=['2'])).status_code,422)
+        result = apply(payload).json()
+        self.assertEqual(result['added'],1)
+        self.assertEqual(portal()[0]['categories'][0]['links'][-1]['id'], result['first_id'])
+        self.assertEqual(apply(payload).status_code,409)
+        undo = '/api/trash/'+result['undo_id']+'/restore'
+        self.assertEqual(member.post(undo,headers=HEADERS).status_code,404)
+        self.assertEqual(self.client.post(undo,headers=HEADERS).status_code,200)
+        self.assertEqual(portal(),before)
+        payload = prepare()
+        compare = self.client.post('/api/browser-bookmarks/compare',json={'preview_id':payload['preview_id']}, headers=HEADERS)
+        self.assertFalse(compare.json()['available'])
+        result = apply(payload).json()
+        self.client.post('/api/bookmark-tools/'+result['first_id']+'/visit',headers=HEADERS)
+        self.assertEqual(self.client.post('/api/trash/'+result['undo_id']+'/restore',headers=HEADERS).status_code,409)
+        self.assertEqual(portal()[0]['categories'][0]['links'][-1]['id'], result['first_id'])
+
     def test_import_rejects_ambiguous_or_unbounded_json_requests(self):
         self.setup_owner()
         endpoint='/api/backups/import-preview'

@@ -1,0 +1,161 @@
+.lab-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 31px;
+  min-width: 0;
+  isolation: isolate;
+  flex-shrink: 0;
+}
+.lab-grid[data-edit="true"] {
+  border-radius: 12px;
+  outline: 1px solid var(--control-border);
+  background-color: var(--wash);
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: calc(100% / 12) 31px;
+}
+.lab-face {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  margin: 2px;
+  overflow-wrap: anywhere;
+}
+.lab-grid[data-edit="true"] .lab-face {
+  border: 1px dashed var(--control-border);
+  background: var(--base);
+  user-select: none;
+  cursor: move;
+  touch-action: none;
+}
+.lab-grid[data-edit="true"] .lab-face > *:not(i) {
+  pointer-events: none;
+}
+.lab-grid .lab-face[data-selected="true"] {
+  outline: 2px solid var(--mauve);
+  background: color-mix(in srgb, var(--mauve) 17%, var(--base));
+  z-index: 1;
+}
+.lab-face i {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  border-bottom: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  border-radius: 0 0 7px;
+}
+.lab-face strong {
+  font-size: clamp(15px, 1.2vw, 23px);
+  font-variant-numeric: tabular-nums;
+}
+.lab-face progress {
+  width: 92%;
+  accent-color: currentColor;
+}
+.lab-grid .lab-face button {
+  font-size: 12px;
+  overflow: hidden;
+  color: inherit;
+  padding: 6px;
+  border-radius: 7px;
+  border: 1px solid var(--control-border);
+}
+.lab-card {
+  border-radius: 12px;
+  border: 1px solid var(--control-border);
+  padding: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: var(--wash);
+}
+.lab-card[data-match="true"] {
+  border-inline-start: 3px solid var(--mauve);
+}
+.lab-card :is(pre, p),
+.fg pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.lab-card + .lab-card {
+  margin-top: 4px;
+}
+.lab-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 10px;
+  margin-block: 12px;
+}
+.lab-preview {
+  height: 138px;
+  overflow: hidden;
+  margin-block: 8px;
+  mask-image: linear-gradient(black 75%, transparent);
+}
+.lab-gallery .lab-card > button {
+  width: 100%;
+}
+.lab-diff {
+  font: 12px/1.6 monospace;
+  overflow: auto;
+  max-height: 340px;
+}
+.lab-diff :is(del, ins) {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  padding-inline: 8px;
+  text-decoration: none;
+}
+.lab-diff del {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 7%, transparent);
+}
+.lab-diff ins {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 7%, transparent);
+}
+.lab-diff del::before {
+  content: "− ";
+}
+.lab-diff ins::before {
+  content: "+ ";
+}
+.lab-filters {
+  margin-bottom: 3px;
+}
+.lab-filters select,
+.lab-canvas input {
+  flex: 1 1 100px;
+}
+.lab-canvas input[type="number"] {
+  max-width: 110px;
+}
+.fg .hc-row > label:has(input[type="checkbox"]),
+.fg label:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+}
+@media (max-width: 570px) {
+  .lab-filters select {
+    width: 40%;
+    font-size: 12px;
+  }
+  .lab-grid .lab-face button {
+    padding: 4px;
+    font-size: 10px;
+  }
+  .lab-card {
+    padding: 10px;
+  }
+}

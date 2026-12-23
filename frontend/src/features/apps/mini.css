@@ -1,0 +1,333 @@
+.ws[data-compact="true"] {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ws[data-compact="true"] .ws-main {
+  gap: 6px;
+}
+.ws[data-compact="true"] :is(input, select, button, textarea) {
+  font-size: 12px;
+  line-height: 1.3;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.ws[data-compact="true"] textarea {
+  height: 38px;
+  min-height: 30px;
+}
+.ws[data-compact="true"] small {
+  font-size: 11px;
+}
+.ws[data-compact="true"] :is(button, select) {
+  white-space: normal;
+}
+.ws[data-compact="true"] button > svg {
+  width: 14px;
+  height: 14px;
+}
+.ws[data-compact="true"] button:hover:not(:disabled),
+.ws[data-compact="true"] :is(a, b, summary) {
+  color: var(--tile);
+}
+.ws[data-compact="true"] :is(a, summary) {
+  cursor: pointer;
+}
+.ws[data-compact="true"] .mini-row {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  gap: 7px;
+}
+.mini-row > :is(span, input, progress, select, div, a, details) {
+  min-width: 0;
+  flex: 1 1 0;
+}
+.mini-row > select:not(:first-child) {
+  flex: 0 1 auto;
+}
+.mini-row > .dock-date {
+  flex: 1 1 110px;
+}
+.mini-row > span:not(.dock-date),
+.mini-row > a {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-row > strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.mini-row > progress {
+  accent-color: var(--tile);
+  height: 8px;
+}
+.mini-row > small { overflow-wrap:anywhere; }
+.ws[data-compact="true"] .mini-empty {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  width: 100%;
+  padding: 5px 0;
+  white-space: normal;
+}
+.mini-empty span + span {
+  color: var(--tile);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ws[data-compact="true"] .mini-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+}
+.ws[data-compact="true"] .mini-checks label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text);
+}
+.mini-checks label:has(input:checked) span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.ws[data-compact="true"] .mini-checks input {
+  accent-color: var(--tile);
+  margin: 0;
+  min-height: 0;
+}
+.ws[data-compact="true"] .mini-image {
+  max-width: 44px;
+  height: 34px;
+  object-fit: contain;
+}
+.ws[data-compact="true"] .mini-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 45%;
+  gap: 8px;
+  align-items: center;
+}
+.ws[data-compact="true"] .mini-board svg {
+  width: 100%;
+  min-height: 0;
+  max-height: 78px;
+  touch-action: none;
+}
+.ws[data-tool="diff"][data-compact="true"] input[type="file"] {
+  display: none;
+}
+.ws[data-tool="diff"][data-compact="true"] textarea {
+  height: 29px;
+}
+.ws[data-tool="diff"][data-compact="true"] label {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.ws[data-compact="true"] button.mini-undo {
+  position:sticky;
+  bottom:0;
+  display:flex;
+  margin:5px 0 0 auto;
+  background:var(--surface-raised);
+  color:var(--active-text);
+  box-shadow:0 2px 6px rgb(0 0 0 / 12%);
+}
+.home-tile .tile-content:has(.music[data-compact="true"]) {
+  display: grid;
+  align-items: center;
+}
+@container (max-width:330px) {
+  .ws[data-compact="true"] .mini-row {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .ws[data-compact="true"] :is(button, select, input) {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  .ws[data-compact="true"] button:has(> svg:only-child) {
+    padding: 4px;
+  }
+}
+
+/* Match the record directory in the full app, without widening the card. */
+.mini-choose, .mini-step, .mini-count, .mini-search {
+  display:flex; align-items:center; gap:5px;
+}
+.ws .mini-choose .mini-current {
+  background:var(--control-bg); color:var(--text); flex:1; min-width:0;
+  justify-content:space-between; border-color:var(--control-border);
+}
+.ws .mini-current[aria-expanded=true], .ws .mini-current:hover { border-color:var(--active-text); }
+.mini-current > span, .mini-mood small, .mini-resume span {
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:start;
+}
+.mini-current > span { flex:auto; }
+.mini-current svg:first-child { color:var(--active-text); }
+.mini-step { gap:2px; font-variant-numeric:tabular-nums; }
+.ws .mini-step button:has(> svg:only-child), .ws .mini-count button {
+  background:transparent; border:0; min-width:27px; padding:4px; white-space:nowrap;
+}
+.ws .mini-step button:hover, .ws .mini-count button:hover, .ws .mini-count button[aria-pressed=true] {
+  background:var(--wash); color:var(--active-text);
+}
+.mini-step small { white-space:nowrap; text-align:center; }
+.ws .mini-search {
+  background:var(--control-bg); border:1px solid var(--line);
+  border-radius:7px; padding:0 5px 0 8px; gap:3px;
+}
+.ws .mini-search:focus-within { border-color:var(--active-text); }
+.ws .mini-search input, .ws .mini-search button:has(> svg:only-child) {
+  padding:0; border:0; background:transparent; outline-offset:1px;
+}
+.ws .mini-search input { flex:1; outline:0; }
+.ws .mini-search button { min-width:24px; }
+.mini-search input::-webkit-search-cancel-button { display:none; }
+.ws .mini-wiki { padding:5px 7px; overflow-wrap:anywhere; }
+.ws .mini-wiki summary { font-weight:600; }
+.ws .mini-wiki:not([open]) summary {
+  text-overflow:ellipsis; white-space:nowrap; overflow:hidden;
+}
+.ws .mini-card { font-weight:600; overflow-wrap:anywhere; }
+.ws .mini-card small { font-weight:400; margin-bottom:3px; }
+.ws .mini-step small, .ws .mini-count button, .ws .mini-meter {
+  font-variant-numeric:tabular-nums;
+}
+.ws .mini-row .mini-meter { border-color:transparent; color:var(--active-text); background:var(--wash); }
+.ws .mini-meter-edit { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:5px; }
+.ws .mini-meter-edit input { width:100%; }
+.ws .mini-row.mini-pages { flex-wrap:wrap; }
+.ws .mini-pages > progress { flex:1 1 70px; }
+.ws .mini-pages .mini-meter { margin-inline-end:auto; }
+.ws .mini-resume { width:100%; }
+
+.mini-wiki[open] summary { margin-bottom:5px; }
+.mini-result > a { flex:0 0 auto; max-width:100%; }
+.ws .mini-more { justify-self:center; }
+.ws .mini-count { gap:6px; }
+.ws .mini-count progress { flex:1; accent-color:var(--active-text); height:6px; }
+.ws .mini-checks label { flex:1 1 145px; padding-block:3px; min-height:26px; max-width:100%; }
+.ws .mini-checks label span {
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.ws .mini-checks label:focus-within span { display:block; }
+.ws .mini-checks label input { flex:none; }
+.ws .mini-checks small { display:flex; align-items:center; gap:4px; }
+.mini-stages {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px;
+}
+.ws .mini-stages button {
+  width:100%; gap:5px; border-color:transparent; background:var(--option-hover);
+}
+.ws .mini-stages button[aria-pressed=true] { background:var(--wash); border-color:var(--active-text); }
+.mini-stages b { font-variant-numeric:tabular-nums; }
+.ws .mini-kanban select { max-width:48%; text-overflow:ellipsis; }
+.ws .mini-row:is(.mini-notes,.mini-recipe,.mini-stock) > span {
+  white-space:pre-line; overflow-wrap:anywhere;
+}
+.mini-feed small { flex:1; }
+.ws .mini-resume { display:grid; grid-template-columns:auto minmax(0,1fr) auto; }
+.ws .mini-mood small { flex:1; }
+.ws .mini-mood button { width:28px; padding-inline:0; }
+.ws .mini-bill { flex-wrap:wrap; }
+.ws .mini-bill b { font-variant-numeric:tabular-nums; }
+.ws[data-compact=true] .ws-stale { padding:6px; gap:4px; margin-bottom:6px; font-size:12px; }
+.ws[data-compact=true] .ws-notice {
+  position:relative; top:auto; bottom:auto; left:auto; transform:none; z-index:1;
+  width:100%; max-width:100%; max-height:none; overflow:visible;
+  padding:7px; gap:5px; margin-bottom:7px; box-shadow:none; font-size:12px; border:1px solid var(--line);
+}
+.ws[data-compact=true] .ws-notice .ws-actions { gap:4px; }
+
+@container (width < 400px) {
+  .ws[data-compact=true] .mini-bill { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 6px; }
+  .mini-bill > small { grid-area:2/1; }
+  .mini-bill > b { grid-area:1/2; }
+  .mini-bill > button { justify-self:end; }
+  .ws .mini-bill + .mini-bill { border-top:1px solid var(--line); padding-top:6px; }
+}
+@container (width < 260px) {
+  .ws .mini-stages { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ws .mini-choose { display:grid; grid-template-columns:minmax(0,1fr); gap:2px; }
+  .ws .mini-current { width:100%; }
+  .mini-step { justify-content:space-between; }
+  .ws .mini-row:is(.mini-stock,.mini-recipe,.mini-notes,.mini-result,.mini-bill) > span,
+  .mini-row > progress, .mini-mood small { flex:1 0 100%; }
+  .ws .mini-result a { flex-shrink:1; }
+  .ws[data-compact=true] .mini-row.mini-pages {
+    display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:2px;
+  }
+  .ws .mini-pages > progress { grid-column:1/-1; width:100%; }
+  .ws .mini-row.mini-pages .mini-meter { padding-inline:2px; flex-shrink:1; }
+  .ws .mini-recipe > span { flex-basis:100%; }
+  .ws[data-compact=true] .mini-mood { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .ws .mini-mood button { width:100%; }
+  .ws .mini-mood small { grid-column:1/-1; }
+  .ws[data-compact=true] .mini-calendar { display:grid; grid-template-columns:auto minmax(0,1fr) auto; }
+  .mini-calendar > .dock-date { grid-column:1/-1; grid-row:1; }
+  .mini-calendar > button:nth-child(3) { grid-column:3; grid-row:2; }
+  .mini-calendar > button:last-child { grid-row:2; grid-column:2; width:100%; }
+  .ws .mini-resume { grid-template-columns:auto minmax(0,1fr); }
+  .mini-resume span { grid-row:1; grid-column:1/-1; }
+  .mini-resume svg { grid-row:2; }
+  .ws .mini-bill > span { grid-column:1/-1; }
+  .ws .mini-bill > b { grid-area:2/1; }
+  .ws .mini-bill > small { grid-area:3/1; }
+  .ws .mini-bill > button { grid-column:2; grid-row:2/4; }
+  .ws[data-compact=true] .mini-board { grid-template-columns:minmax(0,1fr); }
+}
+@container (width < 190px) {
+  .ws[data-compact=true] .mini-bill { display:flex; align-items:center; gap:4px; }
+  .ws .mini-bill > b { flex-basis:100%; }
+  .ws[data-tool="ledger"] form.mini-row > input:first-child { flex-basis:100%; }
+}
+
+
+.ws .mini-convert input { flex:1 1 64px; }
+.ws .mini-convert select { flex:1 0 76px; }
+.ws .mini-data select { flex-basis:110px; }
+@container (width < 235px) {
+  .ws[data-tool=diff][data-compact=true] .mini-row:first-child { display:grid; grid-template-columns:minmax(0,1fr); }
+  .ws[data-tool=diff][data-compact=true] label { display:grid; grid-template-columns:auto minmax(0,1fr); }
+  .ws .mini-convert select { flex:1 1 74px; }
+  .ws .mini-data select { flex-basis:100%; }
+  .ws .mini-stages button { padding:3px; }
+  .ws .mini-kanban select { max-width:58%; }
+  :root:lang(en) .ws .mini-stages button { flex-direction:column; gap:0; font-size:11px; }
+  .ws .mini-stages b { white-space:nowrap; }
+}
+:root[data-theme=latte] .ws[data-compact=true] :is(a,b,summary,button:hover:not(:disabled)) {
+  color:var(--active-text);
+}
+.ws[data-compact=false] .ws-bar > .mini-file { flex:1 1 195px; max-width:100%; }
+.ws[data-tool=diff] .mini-file { margin-block-start:6px; }
+.ws[data-tool=diff][data-compact=true] .mini-file label { display:flex; }
+.ws .mini-file[data-empty-image=true] label {
+  flex-direction:column;
+  justify-content:center;
+  gap:8px;
+  padding:18px 10px;
+  min-height:clamp(140px,24vh,240px);
+  text-align:center;
+}
+.ws .mini-file[data-empty-image=true] label span { font-size:15px; color:var(--text); font-weight:700; }
+.ws .mini-file[data-empty-image=true] label small { margin:0; word-break:keep-all; }
+.ws .mini-file[data-empty-image=true] label small:first-of-type { color:var(--subtext); }
+.ws .ws-local-note { flex:1 1 105px; justify-content:flex-end; text-align:end; }
+.ws .ws-local-note svg { flex:none; }
+.ws-local-note span { word-break:keep-all; overflow-wrap:anywhere; }
+.ws-local-note span span::before { content:" · "; }
+@container (max-width:385px) {
+  .ws .ws-local-note { font-size:11px; line-height:1.5; }
+  .ws-local-note span span { display:block; }
+  .ws-local-note span span::before { content:none; }
+}

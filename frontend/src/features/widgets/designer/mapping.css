@@ -1,0 +1,26 @@
+.api-paths { display:grid; min-width:0; gap:9px; font-size:13px; }
+.api-paths textarea, .api-paths .api-path input { font-family:ui-monospace,monospace; font-size:12px; }
+.api-paths label textarea { min-height:74px; }
+.api-caption, .api-path, .api-search, .api-choices, .api-paths button {
+  display:flex; align-items:center; min-width:0; gap:7px;
+}
+.api-caption { justify-content:space-between; padding-top:6px; }
+.api-paths button {
+  padding:7px; background:none; color:var(--subtext); border:0;
+  border-radius:8px; cursor:pointer; font:inherit; justify-content:center;
+}
+.api-paths svg { flex:none; }
+.api-paths button:enabled:hover { color:var(--accent); background:var(--option-hover); }
+.api-paths .api-choices { flex-wrap:wrap; max-height:144px; padding:3px; margin:-3px; overflow:auto; overscroll-behavior:contain; }
+.api-choices button { background:var(--control-bg); font-size:12px; max-width:100%; }
+.api-choices button:disabled { opacity:.55; cursor:default; }
+.api-choices button[data-used=true] { background:var(--option-hover); color:var(--accent); opacity:1; }
+.api-choices span { overflow-wrap:anywhere; }
+.api-path span { color:var(--muted); min-width:16px; text-align:center; }
+.api-path input, .api-search input { flex:1; }
+.api-paths .api-path button { width:34px; height:34px; }
+.api-paths .api-path button:hover { color:var(--red); }
+.api-paths .api-add { justify-self:start; color:var(--accent); min-height:32px; font-size:12px; }
+.api-search { padding:0 6px 0 10px; color:var(--subtext); border:1px solid var(--control-border); border-radius:9px; }
+.api-search:focus-within { border-color:var(--accent); }
+.settings-form .api-search input { border:none; background:none; min-height:34px; padding:0; outline:0; }

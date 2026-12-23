@@ -1,4 +1,6 @@
 import asyncio
+from contextlib import asynccontextmanager
+from contextvars import ContextVar
 import ipaddress
 import re
 import time
@@ -6,7 +8,7 @@ from collections import OrderedDict, defaultdict, deque
 from typing import Literal
 
 import httpx
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.dependencies import require_mutation_header, require_user
@@ -16,6 +18,32 @@ from app.db.models import User
 router = APIRouter(prefix='/api/search')
 attempts = defaultdict(deque)
 cache = OrderedDict()
+
+
+client_pool = ContextVar("suggestion_client",default=None)
+
+
+@asynccontextmanager
+async def http_client():
+    client = client_pool.get()
+    if client is not None:
+        yield client
+        return
+    async with httpx.AsyncClient(timeout=httpx.Timeout(2.5, connect=1.5), follow_redirects=False, trust_env=False) as client:
+        yield client
+
+
+@asynccontextmanager
+async def pool(app):
+    # Lifespan contexts and requests run in different tasks. Use ASGI lifespan state.
+    async def strip_cookie(req):
+        req.headers.pop('cookie', None)
+    async def strip_set_cookie(res):
+        res.headers.pop('set-cookie', None)
+    async with httpx.AsyncClient(timeout=httpx.Timeout(2.5,connect=1.5), trust_env=False,
+                                  limits=httpx.Limits(max_connections=20,max_keepalive_connections=6,keepalive_expiry=30),
+                                  event_hooks={"request":[strip_cookie],"response":[strip_set_cookie]}) as client:
+        yield {"suggestion_client":client}
 
 
 class SuggestData(BaseModel):
@@ -48,7 +76,7 @@ async def provider_suggestions(query, provider):
         'y': ('https://suggest.yandex.com/suggest-ff.cgi', {'part': query, 'uil': 'en'}),
     }[provider]
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(2.5, connect=1.5), follow_redirects=False, trust_env=False) as client:
+        async with http_client() as client:
             async with client.stream('GET', url, params=params,
                                      headers={'Accept': 'application/json'}) as response:
                 if response.status_code != 200:
@@ -68,7 +96,7 @@ async def provider_suggestions(query, provider):
 
 
 @router.post('/suggestions', dependencies=[Depends(require_mutation_header)])
-async def suggestions(payload: SuggestData, user: User = Depends(require_user)):
+async def suggestions(payload: SuggestData, request: Request, user: User = Depends(require_user)):
     query = payload.query.strip()
     if not can_suggest(query):
         return {'suggestions': [], 'available': True}
@@ -87,10 +115,13 @@ async def suggestions(payload: SuggestData, user: User = Depends(require_user)):
     if len(recent) >= 60:
         return {'suggestions': [], 'available': False}
     recent.append(now)
+    token=client_pool.set(getattr(request.state,"suggestion_client",None))
     try:
         result = await asyncio.wait_for(google_suggestions(query) if payload.provider == 'g' else provider_suggestions(query, payload.provider), timeout=3)
     except asyncio.TimeoutError:
         result = None
+    finally:
+        client_pool.reset(token)
     response = {'suggestions': result or [], 'available': result is not None}
     cache[key] = (now+(60 if result is not None else 10), response)
     cache.move_to_end(key)

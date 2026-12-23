@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 class PreferencesData(BaseModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+    language: Literal['ko', 'en'] | None = None
     search_engine: Literal['g', 'd', 'p', 'y'] | None = None
     clock_format: Literal['12h', '24h'] | None = None
     timezone: str | None = Field(default=None, min_length=1, max_length=100)

@@ -1,0 +1,83 @@
+.at-actions{position:sticky;bottom:-22px;display:flex;align-items:center;justify-content:flex-end;gap:8px;z-index:2;padding:12px 0;background:var(--surface);border-top:1px solid var(--control-border)}
+.cp-sheet :is(label,fieldset,details,input,select){max-width:100%;min-width:0;overflow-wrap:anywhere}
+.cp-sheet fieldset{padding:8px 0;border:0}
+.cp-sheet>*,.cp-sheet .ds-line>*{flex-shrink:0}
+.cp-sheet .ds-line>span,.cp-sheet .ds-line>input:not([type=checkbox]){flex-shrink:1}
+.cp-sheet>label{display:flex;align-items:center;gap:8px}
+.cp-sheet>label>input:not([type=checkbox]){margin-left:auto}
+.at-manage{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px}
+.at-manage>button{white-space:nowrap;justify-content:center}
+.cp-sheet .at-manage>button:first-of-type{color:var(--mauve)}
+.at-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:7px;margin:2px 0 12px}
+.music .music-browse .at-catalog>button{display:flex;align-items:center;gap:9px;text-align:start;padding:10px 11px;background:color-mix(in srgb,var(--mauve) 7%,transparent);border:1px solid var(--control-border);color:var(--text);border-radius:10px;min-width:0}
+.music .at-catalog>button svg{color:var(--mauve);flex-shrink:0}
+.music .at-catalog>button:nth-child(2) svg{color:var(--blue)}
+.music .at-catalog>button:nth-child(3) svg{color:var(--teal)}
+.music .at-catalog>button:nth-child(4) svg{color:var(--peach)}
+.music .at-catalog small{display:block;font-size:11px;color:var(--subtext);margin-top:3px}
+.music .music-browse .at-catalog>button:is(:hover,:focus-visible){border-color:var(--mauve)}
+.music[data-omit~="level"] .music-level{display:none}
+@container (max-width:460px){.music .at-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.music .at-catalog small{display:none}}
+.cp-sheet code,.cp-sheet small{overflow-wrap:anywhere;white-space:normal}
+.cp-sheet :is(input,select):focus-visible{outline:2px solid var(--mauve);outline-offset:2px}
+.at-warning{padding:12px 14px;border-inline-start:3px solid var(--peach);border-radius:8px;background:color-mix(in srgb,var(--peach) 7%,transparent)}
+.at-warning small{display:block;margin-top:6px}
+.statusbar-widget.at-chip{display:block;min-width:0;max-width:min(20vw,175px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.at-urgent{color:var(--peach)}
+.ds-metric:not([data-alert=true]) :is(b,.ds-trend){color:var(--at-tone,var(--mauve))}
+.home-layout[data-editing=true]{outline:1px dashed color-mix(in srgb,var(--mauve) 45%,transparent);outline-offset:-1px;border-radius:12px}
+.home-layout .home-tile:not([data-alert=true]){border-color:color-mix(in srgb,var(--tile,var(--mauve)) 17%,var(--control-border))}
+.home-layout .home-tile>header{gap:6px;padding-inline:9px;align-items:center}
+.home-layout .home-tile>header strong{font-size:12px;font-weight:650}
+.home-layout .home-tile>header button>svg{width:14px;height:14px}
+.player-rail .cx-rail-detail{max-height:var(--at-height,none);overflow:auto;overscroll-behavior:contain}
+.cx-rail-card:not([data-priority]) .cx-row-main>svg{color:var(--subtext)}
+.player-rail .cx-rail-card[data-priority]{border-inline-start:2px solid var(--peach)}
+.player-rail .cx-rail-card{transition:background-color .18s,border-color .18s}
+.at-list{display:grid;gap:5px;max-height:min(42vh,360px);overflow:auto;overscroll-behavior:contain}
+.at-list>.ds-line{padding:6px 8px;border-radius:7px;background:color-mix(in srgb,var(--text) 4%,transparent)}
+.at-list.at-window{display:block;overflow-anchor:none;scroll-padding-block:50px}
+.at-entry{height:56px;display:grid;align-items:center;padding:2px}
+.at-entry>:is(.ds-line,.cp-row){flex-wrap:nowrap}
+.at-entry :is(label,span){min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.at-list>.ds-line,.music-list>.music-row{content-visibility:auto;contain-intrinsic-size:auto 46px}
+.at-list .ds-line[draggable=true]{cursor:grab}
+.at-list .ds-line[data-selected=true]{background:color-mix(in srgb,var(--mauve) 12%,transparent)}
+@media(hover:hover) and (pointer:fine){
+  .home-layout[data-editing=false] .home-tile:not(:hover,:focus-within) > header button:is([aria-label$=" 새 창"],[title*="표시 설정"],[title*="메모"]){opacity:0}
+  .home-tile>header button{transition:opacity .15s}
+}
+@media(max-width:720px){
+  .cp-sheet .cp-tabs,.music-browse nav{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--mauve) transparent;scroll-padding-inline:12px;padding-bottom:5px}
+  .cp-sheet .at-manage{grid-template-columns:1fr auto}
+  .at-manage>input{grid-column:1/-1}
+  .music .at-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .music .music-browse .at-catalog>button{font-size:11px;padding:8px;gap:5px}
+  .music .at-catalog small{display:none}
+  .music-browse nav[data-more=true]{mask-image:linear-gradient(to right,#000 90%,transparent)}
+  .at-actions{bottom:-15px}
+}
+@media(prefers-reduced-motion:reduce){.home-tile>header button,.player-rail .cx-rail-card{transition:none}}
+
+.cp-favorite-label {display:none;}
+.cp-more-list .cp-favorite-label {display:inline;}
+.cp-sheet .cp-more-list .statusbar-widget {
+  display:inline-flex;max-width:100%;min-height:38px;padding:8px 12px;white-space:normal;
+  overflow-wrap:anywhere;background:var(--control-bg);color:var(--text);border:1px solid var(--control-border);
+}
+.cp-sheet .cp-more-list .statusbar-widget:hover {background:var(--option-hover);}
+.dock-actions .cp-more-actions[data-urgent=true] {color:var(--start-red);font-weight:800;}
+@media(max-width:960px) {
+  .startpage .dock-topbar .dock-actions .cp-more-actions {width:26px;flex:none;padding-inline:0;}
+}
+@media(min-width:761px) and (max-width:960px) {
+  .startpage .dock-topbar {gap:4px;}
+  .startpage .dock-topbar .dock-views {gap:1px;}
+  .startpage .dock-topbar .dock-views button {padding-inline:6px;}
+  .startpage .dock-topbar .dock-actions {gap:1px;}
+  .startpage .dock-topbar .dock-actions .statusbar-widget {padding-inline:5px;gap:4px;}
+}
+@media(max-width:370px) {
+  .startpage .dock-topbar {max-width:calc(100vw - 10px);gap:1px;}
+  .startpage .dock-topbar .dock-views button {padding-inline:2px;}
+}

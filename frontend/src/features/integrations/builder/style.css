@@ -1,0 +1,122 @@
+.un-summary,
+.un-columns,
+.un-tree,
+.un-metrics,
+.un-drop,
+.un-preview,
+.un-topology,
+.un-picks {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.un-summary,
+.un-drop {
+  padding: 10px;
+}
+.un-summary small,
+.un-topology small,
+.un-metrics span {
+  color: var(--subtext);
+  font-size: 12px;
+}
+.un-columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+.un-picks,
+.un-tree {
+  max-height: 250px;
+  overflow: auto;
+  padding: 4px;
+}
+.un-tree details {
+  padding-inline-start: 8px;
+}
+.un-drop {
+  min-height: 86px;
+  background: var(--mantle);
+  border: 1px dashed var(--muted);
+  border-radius: 10px;
+  align-content: start;
+  color: var(--subtext);
+}
+.un-preview {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 12px;
+  gap: 3px;
+  overflow: auto;
+  max-height: 310px;
+}
+.un-preview span,
+.un-metrics span {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  background: var(--mantle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px;
+  color: var(--lavender);
+  overflow: hidden;
+  font-size: 12px;
+}
+.un-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+}
+.un-metrics b {
+  font-size: 18px;
+  color: var(--text);
+}
+.un-topology {
+  grid-template-columns: minmax(0, 1fr) minmax(105px, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+.un-topology button {
+  display: grid;
+  gap: 4px;
+  position: relative;
+  justify-items: center;
+}
+.un-topology button:after,
+.un-topology button:before {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 1px;
+  background: var(--muted);
+  inset-inline-start: 100%;
+  top: 50%;
+}
+.un-topology button:before {
+  inset-inline-start: auto;
+  inset-inline-end: 100%;
+}
+.un-topology small:first-child {
+  text-align: right;
+}
+.un-topology button[data-error="true"] {
+  color: var(--red);
+}
+.wv-form pre {
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 300px;
+  overflow-wrap: anywhere;
+}
+.un-select {
+  position: relative;
+}
+.un-select select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.un-select:focus-within {
+  outline: 2px solid var(--lavender);
+  outline-offset: 2px;
+}

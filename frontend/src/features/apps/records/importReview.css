@@ -1,0 +1,26 @@
+.ws .import-review {width:min(570px,calc(100vw - 24px));padding:clamp(14px,4vw,24px);font-size:13px;}
+.ws .import-review header {margin-bottom:14px;}
+.import-review header small {display:block;overflow-wrap:anywhere;color:var(--subtext);max-height:3.2em;overflow:auto;}
+.import-review fieldset {padding:0;margin:0;border:none;display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr);}
+.import-review :is([role=group],.import-tools,footer) {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.ws .import-review :is(button,input[type=search]) {min-height:35px;padding:5px 9px;font-size:12px;}
+.ws .import-review input[type=search] {flex:1;min-width:90px;}
+.ws .import-review [role=group] button {flex:1;white-space:nowrap;}
+.ws .import-review label:not(.ws-find) {display:flex;align-items:center;cursor:pointer;min-height:32px;overflow-wrap:anywhere;}
+.ws .import-review input[type=checkbox] {appearance:auto;accent-color:var(--tint);width:16px;min-height:16px;height:16px;margin:0;flex:none;}
+.import-list {max-height:min(34dvh,295px);overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--line);padding:5px 0;}
+.import-row {padding:5px 2px;overflow-wrap:anywhere;}
+.import-row+.import-row {border-top:1px solid var(--border);}
+.import-row summary {color:var(--tint);cursor:pointer;font-size:12px;min-height:28px;display:flex;align-items:center;gap:5px;}
+.import-row summary::before {content:"+";}
+.import-row details[open] summary::before {content:"−";}
+.import-value {display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;background:var(--control-bg);border-radius:8px;padding:10px;margin-top:4px;}
+.import-value strong {grid-column:1/-1;}
+.import-value span,.import-review [role=status] {color:var(--subtext);}
+.import-value code {white-space:pre-wrap;max-height:8em;overflow:auto;font-size:12px;}
+.ws .import-review label.import-danger,.import-review [role=alert] {color:var(--red);}
+.import-review footer strong {margin-right:auto;}
+@media(max-width:440px) {
+  .ws .import-review [role=group] {display:grid;grid-template-columns:1fr 1fr;}
+  .ws .import-review [role=group] button {width:100%;}
+}

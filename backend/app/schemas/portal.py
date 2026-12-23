@@ -24,9 +24,22 @@ class CategoryData(BaseModel):
     position: int = Field(default=0, ge=0, le=10000)
 
 
+class BookmarkAnnotation(BaseModel):
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+    tags: list[Annotated[str, StringConstraints(min_length=1, max_length=30)]]
+    note: str = Field(max_length=2000)
+
+
+class AnnotationChange(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    before: BookmarkAnnotation
+    after: BookmarkAnnotation
+
+
 class BookmarkData(BaseModel):
     model_config = ConfigDict(extra='forbid')
     category_id: str
+    annotation: AnnotationChange | None = None
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
     url: HttpUrl = Field(max_length=2048)
     icon: IconName = 'world'

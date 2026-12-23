@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupSettingsSections, sectionOrderForGroups } from '../src/lib/adminNavigation.js';
+import { groupSettingsSections, sectionOrderForGroups } from '../src/features/settings/adminNavigation.js';
 
 const member = ['bookmarks', 'preferences', 'library', 'backup', 'trash', 'security', 'proxmox'].map(id => ({id,name:id}));
 const admin = [...member, ...['backgrounds','groups','footer','monitoring','sync','users','import','shared','settings','sso'].map(id=>({id,name:id}))];

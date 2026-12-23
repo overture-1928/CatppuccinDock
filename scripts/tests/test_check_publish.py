@@ -79,6 +79,20 @@ class PublishingTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('ignored file is already tracked', output)
 
+    def test_count_matches_archive_after_moving_a_tracked_file(self):
+        subprocess.run(['git', 'init', '--quiet', str(self.root)], check=True, capture_output=True)
+        old = self.root/'old.md'
+        old.write_text('moved')
+        subprocess.run(['git', '-C', str(self.root), 'add', 'old.md'], check=True, capture_output=True)
+        old.rename(self.root/'new.md')
+        target = self.root/'.local-backups/moved.tar.gz'
+        code, output = self.check('--archive', str(target))
+        self.assertEqual(code, 0, output)
+        with tarfile.open(target) as archive:
+            self.assertIn('CatppuccinDock/new.md', archive.getnames())
+            self.assertNotIn('CatppuccinDock/old.md', archive.getnames())
+            self.assertIn(f'{len(archive.getnames())} Git candidate files checked', output)
+
     def test_broken_and_external_symlinks_are_rejected(self):
         (self.root/'broken.txt').symlink_to(self.root/'missing.txt')
         (self.root/'outside.txt').symlink_to(SOURCE/'README.md')
@@ -86,6 +100,14 @@ class PublishingTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('FAIL broken.txt: review symlink', output)
         self.assertIn('FAIL outside.txt: review symlink', output)
+
+    def test_source_archive_is_byte_identical_across_filenames(self):
+        first, second = (self.root/'.local-backups'/name for name in ('a.tar.gz', 'b.tar.gz'))
+        for target in (first, second):
+            status, output = self.check('--archive', str(target))
+            self.assertEqual(status, 0)
+            self.assertIn("SHA256 ", output)
+        self.assertEqual(first.read_bytes(), second.read_bytes())
 
     def test_archive_never_overwrites_existing_file(self):
         target = self.root/'existing.tar.gz'

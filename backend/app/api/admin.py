@@ -73,6 +73,8 @@ def update_user(user_id: int, payload: UserData):
             changed = user.role != payload.role or user.active != payload.active or user.username != payload.username or payload.password
             user.username, user.role, user.active = payload.username, payload.role, payload.active
             if payload.password:
+                from app.api.passkeys import revoke
+                revoke(db, user.id)
                 user.password_hash = hash_password(payload.password)
             ensure_admin_login(db, configuration(db))
             if changed:

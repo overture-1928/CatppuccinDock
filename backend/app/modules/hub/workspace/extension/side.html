@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CatppuccinDock · 사이드바</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 18px;
+      background: #181825;
+      color: #cdd6f4;
+      font: 14px/1.55 system-ui;
+      overflow-wrap: anywhere;
+    }
+    h1 {
+      font-size: 15px;
+      color: #a6e3a1;
+      margin: 0;
+    }
+    h2 {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+    small {
+      color: #bac2de;
+    }
+    section {
+      display: grid;
+      gap: 9px;
+      margin: 16px 0;
+      padding: 15px 0;
+      border-top: 1px solid #45475a;
+    }
+    input,
+    textarea,
+    button,
+    a {
+      background: #242437;
+      color: inherit;
+      border: 1px solid #45475a;
+      border-radius: 8px;
+      font: inherit;
+      padding: 9px;
+    }
+    a,
+    button {
+      cursor: pointer;
+      text-decoration: none;
+    }
+    textarea,
+    input:not([type="checkbox"]) {
+      width: 100%;
+      resize: vertical;
+    }
+    button:is(:hover, :focus-visible),
+    a:hover {
+      border-color: #a6e3a1;
+      color: #a6e3a1;
+    }
+    article {
+      padding-block: 7px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    article span {
+      flex: 1;
+      white-space: pre-wrap;
+      min-width: 0;
+    }
+    nav,
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+    #links {
+      display: grid;
+      gap: 6px;
+    }
+    a small {
+      display: block;
+    }
+    #note-title {
+      color: #cba6f7;
+    }
+    #status {
+      color: #fab387;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+  <header>
+    <h1>CatppuccinDock</h1>
+    <button id="refresh">새로고침</button>
+  </header>
+  <p role="status" id="status"></p>
+  <div id="setup" hidden>
+    <small id="address"></small>
+    <p>지정한 독 탭에 연결합니다. 탭 주소를 읽어 현재 사이트의 자료를 표시합니다.</p>
+    <button id="allow">독 연결 허용</button>
+  </div>
+  <main hidden>
+    <section>
+      <h2 id="song"></h2>
+      <nav id="player">
+        <button id="previous">이전 곡</button><button id="togglePlayback">재생</button
+        ><button id="next">다음 곡</button>
+      </nav>
+      <button id="music">독에서 음악 열기</button>
+    </section>
+    <section>
+      <h2>이어 읽기</h2>
+      <small>현재 주소와 읽은 위치를 이 브라우저에만 저장합니다. 비공개 링크는 저장하지 마세요.</small>
+      <button id="mark-position">현재 위치 저장</button>
+      <div id="positions"></div>
+    </section>
+    <section id="site">
+      <h2 id="note-title"></h2>
+      <form>
+        <textarea
+          rows="2"
+          maxlength="1600"
+          aria-label="사이트 메모"
+          placeholder="이 사이트에서 기억할 내용"
+          required
+        ></textarea>
+        <nav>
+          <label><input type="checkbox" id="task" /> 할 일</label><button>저장</button>
+        </nav>
+      </form>
+      <div id="entries"></div>
+    </section>
+    <section>
+      <h2>북마크</h2>
+      <input type="search" aria-label="북마크 검색" placeholder="이름 또는 카테고리 검색" />
+      <div id="links"></div>
+    </section>
+    <button id="disconnect">이 독의 연결 해제</button>
+  </main>
+  <script src="side.js"></script>
+</html>

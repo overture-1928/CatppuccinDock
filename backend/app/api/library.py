@@ -10,7 +10,10 @@ from app.services.library import admin_link, allowed_link_ids, link_allowed, pub
 from app.services.proxy import url_key
 
 
+from . import families
+
 router = APIRouter(prefix='/api')
+router.include_router(families.router)
 
 
 @router.get('/library')
@@ -97,4 +100,5 @@ def update_link(link_id: str, payload: SharedLinkData, user: User = Depends(requ
         for key, value in payload.model_dump(exclude={'user_ids', 'group_ids'}, exclude_none=True).items():
             setattr(link, key, value)
         db.flush()
+        families.refresh_shared(db,link)
         return admin_link(db, link)

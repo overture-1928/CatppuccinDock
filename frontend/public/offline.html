@@ -1,1 +1,545 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#181825"><title>연결 확인 · CatppuccinDock</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#181825;color:#cdd6f4;font-family:system-ui,sans-serif}main{max-width:380px;padding:32px}h1{font-size:24px}p{color:#a6adc8;line-height:1.8}button{padding:12px 18px;border:0;border-radius:8px;background:#fab387;color:#181825;font:inherit;cursor:pointer}</style><main><h1>서버에 연결할 수 없어요</h1><p>네트워크와 포털 서버 상태를 확인한 뒤 다시 시도해 주세요.</p><button onclick="location.reload()">다시 연결</button></main></html>
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#181825" />
+    <title>오프라인 · CatppuccinDock</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: #11111b;
+        color: #cdd6f4;
+        font:
+          15px/1.6 system-ui,
+          sans-serif;
+      }
+      main {
+        background: #1e1e2e;
+        border: 1px solid #313244;
+        border-radius: 14px;
+        max-width: min(680px, 94vw);
+        padding: 26px;
+        margin: 20px auto;
+        width: 100%;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      small,
+      p {
+        color: #a6adc8;
+      }
+      button,
+      a,
+      input,
+      select,
+      textarea {
+        padding: 10px 13px;
+        border: 0;
+        border-radius: 8px;
+        font: inherit;
+        background: #313244;
+        color: inherit;
+        margin: 3px 0;
+      }
+      button,
+      a {
+        cursor: pointer;
+        display: inline-block;
+        text-decoration: none;
+      }
+      button:hover,
+      a:hover {
+        color: #a6e3a1;
+      }
+      button[type="submit"] {
+        background: #cba6f7;
+        color: #181825;
+      }
+      input,
+      textarea {
+        width: 100%;
+      }
+      textarea {
+        resize: vertical;
+      }
+      label {
+        display: block;
+        margin-top: 12px;
+      }
+      #message {
+        color: #f9e2af;
+      }
+      [hidden] { display:none !important; }
+      main, dialog, #links, #links a { min-width: 0; overflow-wrap: anywhere; }
+      h1, h2, p { margin-block: 12px; }
+      h2 { font-size: 18px; }
+      summary { cursor: pointer; padding: 9px 0; color: #cba6f7; }
+      :focus-visible { outline: 2px solid #cba6f7; outline-offset: 2px; }
+      input, textarea, select { min-width: 0; max-width: 100%; border: 1px solid #45475a; background: #242436; }
+      .lookup { display: flex; gap: 6px; }
+      .lookup input { flex: 1; }
+      #links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 6px; }
+      #links a { display: grid; margin: 0; align-content: start; }
+      #links small, #count { font-size: 12px; color: #a6adc8; }
+      #count { margin: 6px 0 10px; }
+      dialog {
+        margin: auto; width: min(400px, 92vw); padding: 22px; max-height: 88dvh;
+        background: #1e1e2e; border: 1px solid #45475a; border-radius: 16px; color: inherit;
+        box-shadow: 0 18px 72px #0007;
+      }
+      dialog::backdrop { background: #11111b99; backdrop-filter: blur(5px); }
+      dialog h2 { margin-top: 0; }
+      dialog form { display:flex; justify-content:flex-end; gap:8px; }
+      dialog button { min-width:76px; }
+      dialog button[value="remove"] { color:#11111b; background:#f38ba8; }
+      @media(max-width: 450px){main { padding: 16px; } h1 { font-size: 21px; }}
+    </style>
+  </head>
+  <body>
+    <main>
+      <small>CATPPUCCINDOCK</small>
+      <h1>오프라인 북마크와 메모</h1>
+      <p id="message" role="status">
+        서버에 연결할 수 없어요. 네트워크 상태를 확인하거나 저장한 사본을 여세요.
+      </p>
+      <form hidden>
+        <label>사본 비밀번호<input name="password" required type="password" autocomplete="off" /></label
+        ><button type="submit">잠금 해제</button>
+      </form>
+      <section hidden>
+        <div class="lookup">
+          <input id="search" type="search" aria-label="북마크 찾기" placeholder="북마크 찾기" />
+          <button id="clear" type="button" hidden>지우기</button>
+        </div>
+        <p id="count" role="status"></p>
+        <div id="links"></div>
+        <h2>빠른 메모</h2>
+        <div id="notes"></div><div id="board"></div>
+        <div id="events"></div><div id="copies"></div>
+        <div id="conflict" role="status"></div>
+        <button id="save">이 기기에 저장</button> <button id="sync">변경 사항 동기화</button>
+        <button id="lock">잠금</button>
+      </section>
+      <a href="./">메인 독으로 돌아가기</a>
+    </main>
+    <dialog class="at-confirm" aria-labelledby="remove-heading" aria-describedby="remove-body">
+      <h2 id="remove-heading">기기 사본 삭제</h2>
+      <p id="remove-body"></p>
+      <form method="dialog"><button value="cancel" autofocus>취소</button><button value="remove">확인</button></form>
+    </dialog>
+    <script>
+      const el = (s) => document.querySelector(s),
+        form = el("form"),
+        section = el("section"),
+        message = (s) => (el("#message").textContent = s);
+      const base = new URL("./", location.href),
+        path = "dock:vault:" + base.pathname,
+        enc = new TextEncoder();
+      let key,
+        doc,
+        stored = localStorage.getItem(path),
+        busy = false;
+      const receiving=new URL(location.href).searchParams.get("receiving")
+      if(receiving){
+        const a=document.createElement("a")
+        a.href="./?receiving="+encodeURIComponent(receiving)
+        a.textContent=receiving==="ok"?"공유 대기열에 보관했습니다. 연결 후 독에서 확인":"공유를 받지 못했습니다. 연결 후 설정 확인"
+        el("main").prepend(a)
+      }
+      if (stored) {
+        form.hidden = false;
+        message("저장된 사본을 열려면 비밀번호를 입력하세요.");
+      }
+      function askRemoval(name) {
+        const dialog = el("dialog");
+        el("#remove-body").textContent = "이 기기에서 ‘" + name + "’ 사본을 지울까요?";
+        dialog.returnValue = "";
+        return new Promise(resolve=>{
+          dialog.onclose = () => resolve(dialog.returnValue === "remove");
+          dialog.showModal();
+        });
+      }
+      const outsideDialog = e => {
+        const box = e.currentTarget.getBoundingClientRect();
+        return e.target === e.currentTarget && (e.clientX < box.left || e.clientX > box.right ||
+          e.clientY < box.top || e.clientY > box.bottom);
+      };
+      let outside = false;
+      el("dialog").onpointerdown = e => { outside = e.isPrimary && e.button===0 && outsideDialog(e); };
+      el("dialog").onclick = e => { if(outside && outsideDialog(e)) e.currentTarget.close("cancel"); };
+      function render() {
+        const filter = el("#search").value.trim().toLowerCase(),
+          links = el("#links");
+        links.replaceChildren();
+        for (const l of doc.links.filter((l) => (l.group + l.name + l.url).toLowerCase().includes(filter))) {
+          const a = document.createElement("a");
+          if (!/^https?:\/\//i.test(l.url)) continue;
+          a.href = l.url;
+          a.rel = "noopener noreferrer";
+          a.target = "_blank";
+          a.title = l.group;
+          const group = document.createElement("small");
+          group.textContent = l.group;
+          a.append(group, l.name);
+          links.append(a);
+        }
+        el("#clear").hidden = !el("#search").value;
+        el("#count").textContent = links.childElementCount
+          ? (filter ? "검색 결과 " : "저장된 북마크 ") + links.childElementCount + "개"
+          : filter ? "일치하는 북마크가 없습니다." : "이 사본에 저장된 북마크가 없습니다.";
+      }
+      function drawBoard() {
+        const box=el("#board"),board=doc.bulletin;
+        box.replaceChildren()
+        if(!board)return
+        const add=(kind,label,root=box)=>{
+          const node=document.createElement(kind)
+          node.textContent=label
+          root.append(node)
+          return node
+        }
+        add("h2","로컬 게시판 · "+board.title)
+        add("small","기기 사본입니다. 동기화는 기존 공간 권한으로만 가능합니다.")
+        if(board.role!=="view"){
+          add("button","오프라인 글 작성").onclick=()=>{
+            board.items.unshift({id:crypto.randomUUID(),revision:"",kind:"공지",state:"안내",title:"",text:"",dirty:true})
+            drawBoard()
+          }
+        }
+        for(const v of board.items){
+          const line=add("details","")
+          add("summary",v.kind+" · "+(v.title||"새 글")+" · "+v.state+(v.dirty?" · 변경됨":""),line)
+          if(board.role==="view"){
+            add("pre",v.text,line).style.whiteSpace="pre-wrap"
+            continue
+          }
+          if(v.dirty)line.open=true
+          for(const [k,label,kind,options] of [["title","게시물 제목","input"],["kind","게시물 분류","select",["공지","점검","오프라인 자료"]],["state","처리 상태","select",["안내","진행","완료"]],["text","게시물 내용","textarea"]]){
+            const field=add(kind,"",add("label",label,line))
+            if(options)for(const op of options)add("option",op,field)
+            else field.maxLength=k==="title"?80:10000
+            field.value=v[k]
+            field.oninput=()=>{v[k]=field.value;v.dirty=true}
+          }
+          if(!v.revision)add("button","새 글 버리기",line).onclick=()=>{board.items=board.items.filter(n=>n!==v);drawBoard()}
+        }
+      }
+      async function syncBoard(){
+        const board=doc.bulletin
+        if(!board)return [0,0]
+        const url="hub/bulletin/"+board.room
+        const edits=board.items.filter(v=>v.dirty&&v.title.trim()&&v.text.trim()).map(({id,title,kind,state,text,revision})=>({id,title,kind,state,text,revision}))
+        const data=await request(url,edits.length?{edits}:undefined)
+        const failed=data.conflicts||[]
+        const copies=board.items.filter(v=>v.dirty&&(failed.includes(v.id)||!edits.some(n=>v.id===n.id)))
+        board.items=[...copies,...data.items.filter(v=>!copies.some(n=>n.id===v.id))]
+        board.role=data.role
+        board.title=data.title
+        for(const v of copies){
+          const row=document.createElement("div")
+          const remote=data.items.find(n=>n.id===v.id)
+          row.textContent="게시판 · "+(v.title||"제목 없음")+" · "+(failed.includes(v.id)?"서버 값 · "+(remote?[remote.kind,remote.title,remote.state,remote.text].join(" · "):"삭제됨"):"제목과 내용을 채우세요.")
+          for(const keep of [true,false]){
+            const b=document.createElement("button")
+            b.textContent=keep?"게시판 내 값 유지":"게시판 서버 값 사용"
+            b.onclick=()=>{
+              if(keep)v.revision=remote?.revision||""
+              else board.items=board.items.flatMap(n=>n!==v?[n]:remote?[remote]:[])
+              row.remove()
+              drawBoard()
+              save().then(()=>message("선택을 저장했습니다. 변경 사항 동기화를 눌러 반영하세요.")).catch(e=>message(e.message))
+            }
+            row.append(b)
+          }
+          el("#conflict").append(row)
+        }
+        return [edits.length-failed.length,copies.length]
+      }
+      function draw() {
+        drawBoard()
+        const library=el("#copies")
+        library.replaceChildren()
+        for(const copy of doc.copies||[]){
+          const group=document.createElement("details"),summary=document.createElement("summary")
+          summary.textContent=copy.name+" · "+copy.records.length+"건 · "+Math.ceil(copy.bytes/1024)+" KiB · "+new Date(copy.at*1000).toLocaleString("ko-KR")
+          group.append(summary)
+          for(const entry of copy.records){
+            const details=document.createElement("details"),label=document.createElement("summary"),body=document.createElement("pre")
+            label.textContent=entry.title||entry.ref
+            body.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere"
+            body.textContent=entry.body||JSON.stringify(entry,null,2)
+            details.append(label,body)
+            group.append(details)
+          }
+          const remove=document.createElement("button")
+          remove.textContent=copy.name+" 기기 사본 삭제"
+          remove.onclick=async()=>{
+            if(busy || !await askRemoval(copy.name) || busy || !doc.copies.includes(copy)) return
+            const previous=doc.copies
+            doc.copies=doc.copies.filter(c=>c!==copy)
+            try{await save();draw()}catch(e){doc.copies=previous;message(e.message)}
+          }
+          group.append(remove)
+          library.append(group)
+        }
+        const notes = el("#notes");
+        notes.replaceChildren();
+        for (const n of doc.notes) {
+          const label = document.createElement("label"),
+            field = document.createElement("textarea");
+          label.textContent = n.title || "메모";
+          field.maxLength = 2000;
+          field.value = n.text;
+          field.oninput = () => {
+            n.text = field.value;
+            message("변경한 메모를 이 기기에 저장하세요.");
+          };
+          label.append(field);
+          notes.append(label);
+        }
+        const events = el("#events");
+        events.replaceChildren();
+        if (doc.calendar) {
+          const h = document.createElement("h2");
+          h.textContent = "캘린더";
+          events.append(h);
+          for (const { entry } of doc.calendar) {
+            for (const [k, type, caption] of [
+              ["title", "text", "일정"],
+              ["day", "date", "날짜"],
+              ["time", "time", "시간"],
+              ["place", "text", "장소"],
+            ]) {
+              const field = document.createElement("input");
+              field.type = type;
+              field.value = entry[k] || "";
+              field.setAttribute("aria-label", caption);
+              field.placeholder = caption;
+              field.oninput = () => (entry[k] = field.value);
+              events.append(field);
+            }
+            events.append(document.createElement("hr"));
+          }
+        }
+      }
+      function resolveField(label, local, origin, k, remote) {
+        const line = document.createElement("p");
+        line.textContent = label + " · 내 기기 " + local[k] + " / 서버 " + remote;
+        for (const [caption, value] of [
+          ["내 값 유지", local[k]],
+          ["서버 값 사용", remote],
+        ]) {
+          const button = document.createElement("button");
+          button.textContent = caption;
+          button.onclick = () => {
+            local[k] = value;
+            origin[k] = remote;
+            line.remove();
+            draw();
+            message("선택한 값을 반영하려면 변경 사항 동기화를 누르세요.");
+          };
+          line.append(button);
+        }
+        el("#conflict").append(line);
+      }
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          const s = JSON.parse(stored),
+            material = await crypto.subtle.importKey(
+              "raw",
+              enc.encode(form.elements.password.value),
+              "PBKDF2",
+              false,
+              ["deriveKey"],
+            );
+          key = await crypto.subtle.deriveKey(
+            { name: "PBKDF2", salt: new Uint8Array(s.salt), iterations: 600000, hash: "SHA-256" },
+            material,
+            { name: "AES-GCM", length: 256 },
+            false,
+            ["encrypt", "decrypt"],
+          );
+          const bytes = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: new Uint8Array(s.iv) },
+            key,
+            Uint8Array.from(atob(s.data), (c) => c.charCodeAt(0)),
+          );
+          doc = JSON.parse(new TextDecoder().decode(bytes));
+          form.reset();
+          form.hidden = true;
+          section.hidden = false;
+          render();
+          draw();
+          message("저장된 사본입니다. 연결이 돌아오면 변경한 메모와 일정을 동기화합니다.");
+        } catch {
+          message("비밀번호를 확인하세요.");
+        }
+      };
+      async function save() {
+        if (localStorage.getItem(path) !== stored) throw Error("다른 창에서 사본을 변경했습니다.");
+        const iv = crypto.getRandomValues(new Uint8Array(12)),
+          data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(JSON.stringify(doc)));
+        let b = "";
+        for (const n of new Uint8Array(data)) b += String.fromCharCode(n);
+        const next = JSON.stringify({ salt: JSON.parse(stored).salt, iv: [...iv], data: btoa(b) });
+        if (localStorage.getItem(path) !== stored) throw Error("다른 창에서 사본을 변경했습니다.");
+        localStorage.setItem(path, next);
+        stored = next;
+        message("이 기기에 저장했습니다.");
+      }
+      async function request(url, data) {
+        const r = await fetch(new URL("api/" + url, base), {
+          cache: "no-store",
+          headers: { "Content-Type": "application/json", "X-CatppuccinDock": "1" },
+          method: data ? "PUT" : "GET",
+          body: data ? JSON.stringify(data) : undefined,
+        });
+        if (!r.ok) throw Error("로그인과 연결 상태를 확인하세요. 편집한 내용은 이 기기에 남아 있습니다.");
+        return r.json();
+      }
+      async function sync() {
+        if (!doc || busy) return;
+        busy = true;
+        const controls = section.querySelectorAll("button,textarea,input,select");
+        controls.forEach((n) => (n.disabled = true));
+        try {
+          await save();
+          const account = await request("auth/status");
+          if (!account.authenticated || JSON.stringify([account.username, account.role]) !== doc.owner)
+            throw Error("사본을 만든 계정으로 로그인하세요.");
+          el("#conflict").replaceChildren();
+          const data = await request("dashboard/layout");
+          let changed = 0,
+            emptyNotes = 0,
+            conflicts = 0;
+          for (const n of doc.notes) {
+            const row = data.widgets.find((w) => w.id === n.id && w.widget_type === "personal.note");
+            if (n.original === n.text) continue;
+            if (!n.text.trim()) {
+              emptyNotes++;
+              continue;
+            }
+            if (!row || (row.config.text !== n.original && row.config.text !== n.text)) {
+              if (row) {
+                const base = {
+                  get text() {
+                    return n.original;
+                  },
+                  set text(v) {
+                    n.original = v;
+                  },
+                };
+                resolveField(n.title || "메모", n, base, "text", row.config.text);
+              }
+              conflicts++;
+              continue;
+            }
+            row.config.text = n.text;
+            changed++;
+          }
+          if (changed) await request("dashboard/layout", data);
+          if (doc.calendar) {
+            const fresh = await request("workspace/calendar");
+            const updates = [],
+              missing = [];
+            let edits = 0;
+            for (const item of doc.calendar) {
+              const { entry, original } = item;
+              const current = fresh.records.find((r) => r.id === entry.id);
+              if (!current) {
+                if (JSON.stringify(entry) !== JSON.stringify(original)) {
+                  missing.push(item);
+                  conflicts++;
+                }
+                continue;
+              }
+              for (const k of ["title", "day", "time", "place"]) {
+                if (entry[k] === original[k]) entry[k] = current[k];
+                if (current[k] !== entry[k] && original[k] !== current[k]) {
+                  resolveField(entry.title + " · " + k, entry, original, k, current[k]);
+                  conflicts++;
+                  continue;
+                }
+                if (current[k] !== entry[k]) {
+                  current[k] = entry[k];
+                  edits++;
+                }
+                updates.push(() => (original[k] = current[k]));
+              }
+            }
+            if (edits) await request("workspace/calendar", fresh);
+            updates.forEach((f) => f());
+            changed += edits;
+            doc.calendar = [
+              ...fresh.records.map(
+                (v) => doc.calendar.find((n) => n.entry.id === v.id) || { entry: v, original: { ...v } },
+              ),
+              ...missing,
+            ];
+          }
+          const portal = await request("portal");
+          doc.links = portal.tabs.flatMap((t) =>
+            t.categories.flatMap((g) =>
+              g.links
+                .filter((l) => !l.managed && (!doc.selected || doc.selected.includes(l.id)))
+                .map((l) => ({ name: l.name, url: l.url, group: t.name + " / " + g.name })),
+            ),
+          );
+          const fresh = data.widgets
+            .filter(
+              (w) => w.widget_type === "personal.note" && (!doc.selected || doc.selected.includes(w.id)),
+            )
+            .map((w) => ({ id: w.id, title: w.title, text: w.config.text, original: w.config.text }));
+          for (const n of doc.notes) {
+            if (n.original === n.text) continue;
+            const current = fresh.find((w) => w.id === n.id);
+            if (!current) fresh.push(n);
+            else if (current.text !== n.text) fresh[fresh.indexOf(current)] = n;
+          }
+          doc.notes = fresh;
+          await save();
+          const [posts,issues]=await syncBoard()
+          changed+=posts
+          conflicts+=issues
+          await save();
+          render();
+          draw();
+          const summary = ["동기화 완료", "저장 " + changed + "건"];
+          if (conflicts) summary.push("충돌 " + conflicts + "건");
+          if (emptyNotes) summary.push("빈 메모 " + emptyNotes + "건");
+          message(summary.join(" · ") + (conflicts || emptyNotes ? ". 저장되지 않은 내용은 이 기기에 남아 있습니다." : ""));
+        } catch (e) {
+          message(e.message);
+        } finally {
+          busy = false;
+          controls.forEach((n) => (n.disabled = false));
+        }
+      }
+      el("#sync").onclick = sync;
+      window.addEventListener("online", sync);
+      el("#search").oninput = render;
+      el("#clear").onclick = () => {
+        el("#search").value = "";
+        render();
+        el("#search").focus();
+      };
+      el("#search").onkeydown = e => {
+        if (e.isComposing) return;
+        if (e.key === "Escape" && e.target.value) { e.preventDefault(); el("#clear").click(); }
+        if (e.key === "ArrowDown") { e.preventDefault(); el("#links a")?.focus(); }
+      };
+      el("#save").onclick = () => save().catch((e) => message(e.message));
+      el("#lock").onclick = () => location.reload();
+    </script>
+  </body>
+</html>

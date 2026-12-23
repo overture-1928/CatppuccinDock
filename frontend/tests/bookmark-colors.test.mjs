@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bookmarkColor } from '../src/lib/bookmarkColors.js';
-import { findBookmarks } from '../src/lib/search.js';
+import { bookmarkColor } from '../src/features/bookmarks/bookmarkColors.js';
+import { findBookmarks } from '../src/features/search/search.js';
 
 test('automatic colors repeat per category and manual colors override their slot', () => {
   const links = [{ icon_color: 'auto' }, { icon_color: '#123456' }, {}, {}, {}, {}];

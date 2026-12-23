@@ -1,0 +1,150 @@
+/* Keep the task list sized to the available dock pane, including when a player is present. */
+.today-workspace .task-board {container:tasks / inline-size;min-width:0;}
+.task-board :is(.task-bar,.task-commands,.task-search,.task-notice,.task-row-actions),
+.task-board :is(.task-controls,.task-bar,.task-notice,.task-dates) button,
+.task-board .task-quick-add,.task-draft,.task-draft button {
+  display:flex;align-items:center;gap:6px;min-width:0;
+}
+.task-board .task-quick-add,.task-board .task-new {
+  justify-content:center;min-height:34px;padding:0 11px;border-radius:8px;
+  color:var(--base);background:var(--lavender);font-weight:600;
+}
+.task-board .task-quick-add {min-height:28px;width:28px;padding:0;color:var(--lavender-text);background:var(--option-hover);}
+.task-board .task-quick-add:hover,.task-board .task-new:hover {background:var(--green);color:var(--base);}
+.task-board .task-quick-add svg {color:inherit;}
+.task-controls {
+  display:grid;grid-template-columns:minmax(100px,1fr) 132px 116px auto;gap:7px;font-size:12px;
+}
+.task-controls .task-search,.task-controls .theme-select-trigger {
+  height:35px;min-height:35px;min-width:0;padding:0 9px;
+  border-radius:8px;border:1px solid var(--control-border);
+  color:var(--text);font:inherit;background:var(--control-bg);
+}
+.task-controls .task-search:focus-within,.task-controls .theme-select-trigger.expanded {
+  border-color:var(--lavender);box-shadow:0 0 0 2px color-mix(in srgb,var(--lavender) 12%,transparent);
+}
+.task-controls .task-search {color:var(--subtext);gap:7px;}
+.task-controls .task-search input {
+  width:0;min-width:0;flex:1;background:none;color:var(--text);font:inherit;border:0;outline:none;padding:0;
+}
+.task-search input::-webkit-search-cancel-button {display:none;}
+.task-controls .task-search button {color:var(--subtext);justify-content:center;width:26px;height:28px;margin-right:-6px;}
+.task-board .task-bar {
+  margin:7px 0 1px;justify-content:space-between;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--border);padding-bottom:7px;
+}
+.task-bar .task-filter,.task-bar .task-commands {gap:2px;}
+.task-bar .task-filter button {padding:5px 8px;min-height:31px;gap:5px;justify-content:center;white-space:nowrap;}
+.task-filter button small {font-size:11px;color:var(--subtext);font-variant-numeric:tabular-nums;}
+.task-bar .task-commands {margin-left:auto;}
+.task-bar .task-commands button,.task-board .task-notice button,.task-draft button {
+  justify-content:center;font-size:12px;min-height:32px;min-width:32px;border:0;padding:4px;border-radius:7px;
+  color:var(--subtext);cursor:pointer;background:none;
+}
+.task-board .task-commands .import-calendar {padding-inline:7px;}
+.task-bar .task-commands button[aria-disabled=true] {opacity:.55;}
+.task-commands button:enabled:hover,.task-board .task-notice button:hover,.task-draft button:hover {
+  color:var(--lavender-text);background:var(--option-hover);
+}
+.task-bar .clear-tasks[aria-disabled=false]:hover,.task-draft button:last-child:hover {color:var(--red);}
+.task-board .task-notice,.task-draft {
+  justify-content:space-between;font-size:12px;color:var(--subtext);padding-inline:5px;border-radius:7px;background:var(--control-bg);
+}
+.task-board .task-notice {min-height:34px;overflow-wrap:anywhere;}
+.task-board .task-notice button,.task-draft button:first-child {color:var(--lavender-text);flex-shrink:0;}
+.task-board .task-empty {padding-block:14px;text-align:center;}
+.task-board>.calendar-related {margin:8px 0;}
+.task-board .task-row-actions {gap:1px;}
+.task-board .theme-select-menu .theme-select-options button {padding-inline:10px;}
+.task-board .task-controls .theme-select-trigger > span {min-width:0;}
+@media(min-width:761px) {
+  .task-board .task-controls {position:sticky;top:0;background:var(--surface);padding-block:3px;z-index:2;}
+  .task-board .entry.task, .task-board .task-bar button, .task-board .entry.task button {scroll-margin-block-start:46px;}
+}
+.today-workspace .task-board .task {gap:9px;padding-inline:3px;}
+.task-board .task:is(:hover,:focus-within) {background:color-mix(in srgb,var(--option-hover) 55%,transparent);}
+.task-board .task label span {min-width:0;overflow-wrap:anywhere;}
+.task-board .task-waiting {display:block;color:color-mix(in srgb,var(--peach) 65%,var(--text));font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;}
+.task-board .task label:has(.task-waiting) {cursor:help;}
+.task-board .task label:has(.task-waiting) svg {color:var(--peach);}
+.task-board .task button svg {color:inherit;}
+.task-board .task-row-actions button:not(:last-child):hover {color:var(--lavender-text);}
+.today-workspace .entry.task button.task-deadline {
+  display:flex;gap:4px;background:var(--control-bg);width:auto;padding:0 6px;font-size:11px;border-radius:7px;
+  color:var(--subtext);font-variant-numeric:tabular-nums;
+}
+.task-board button.task-deadline svg:last-child {width:12px;}
+.today-workspace .entry.task button.task-deadline:is(:hover,[aria-expanded=true]) {
+  background:var(--option-hover);color:var(--lavender-text);
+}
+.task-dates {
+  position:fixed;inset:auto;margin:0;z-index:1000;
+  width:min(236px,100vw - 20px);padding:6px;
+  border:1px solid var(--control-border);border-radius:12px;background:var(--surface-raised);
+  color:var(--text);box-shadow:var(--menu-shadow);overflow-y:auto;overscroll-behavior:contain;
+}
+.task-dates strong {
+  display:block;padding:7px 9px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;
+}
+.today-workspace .task .task-dates button {
+  width:100%;height:35px;justify-content:start;padding:0 9px;
+  border-radius:7px;color:var(--text);font:inherit;font-size:12px;
+}
+.task-dates small {margin-left:auto;color:var(--subtext);font-size:11px;}
+.today-workspace .task .task-dates button:is(:hover,:focus-visible,[aria-pressed=true]) {
+  background:var(--option-hover);color:var(--lavender-text);outline-offset:-2px;
+}
+.today-dialog .task-title {position:relative;}
+.task-title small {position:absolute;right:0;top:0;color:var(--subtext);font-size:11px;}
+@container tasks (max-width:660px) {
+  .task-bar .task-filter button {padding-inline:6px;}
+  .task-bar .task-filter small,.task-bar .import-calendar span {display:none;}
+}
+@container tasks (max-width:485px) {
+  .task-controls {grid-template-columns:minmax(0,52%) minmax(0,1fr) auto;gap:6px;}
+  .task-controls .task-search {grid-column:1/3;}
+  .task-controls .task-new {grid-column:3;grid-row:1;padding-inline:8px;}
+  .task-controls .theme-select:nth-child(3) {grid-column:2/4;}
+  .task-bar .task-filter {flex:1;justify-content:space-between;}
+  .task-bar .task-commands {gap:4px;}
+  .task-bar .task-commands .import-calendar span {display:inline;}
+  .task-bar .task-commands .import-calendar {margin-right:auto;}
+  .task-board .task-commands {width:100%;}
+  .task-bar .task-commands .import-calendar {white-space:nowrap;}
+  .task-bar .task-filter button {padding-inline:4px;}
+  .today-workspace.single .task-board .entry.task {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px;align-items:center;
+    padding:4px 2px;
+  }
+  .today-workspace.single .task-board .entry.task label {grid-column:1/-1;min-height:27px;}
+  .today-workspace.single .task-board .entry.task .task-row-actions {grid-column:2;justify-self:end;gap:3px;}
+  .task-board .entry.task .task-row-actions button {height:31px;width:31px;}
+  .task-board .entry.task :is(time,.task-deadline) {justify-self:start;}
+}
+@container tasks (max-width:345px) {
+  .today-workspace:not(.single) .task-board .entry.task {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px;align-items:center;padding:4px 2px;
+  }
+  .today-workspace:not(.single) .task-board .entry.task label {grid-column:1/-1;min-height:27px;}
+  .today-workspace:not(.single) .task-board .entry.task .task-row-actions {grid-column:2;justify-self:end;gap:3px;}
+}
+@container tasks (max-width:260px) {
+  .task-bar .task-commands {justify-content:space-between;gap:0;}
+  .task-bar .task-commands .import-calendar {margin-right:0;padding-inline:3px;gap:3px;font-size:11px;}
+  .task-controls .theme-select-trigger svg {width:12px;}
+  .task-bar .task-commands button {min-width:31px;}
+}
+@container tasks (max-width:310px) {
+  .task-bar .task-filter {gap:1px;min-width:100%;}
+  .task-bar .task-filter button {font-size:11px;padding-inline:3px;}
+  .task-controls .theme-select-trigger {padding-inline:6px;gap:3px;font-size:11px;}
+}
+@media(max-width:760px) {
+  .startpage-content[data-today=true]:has(.task-back) .startpage-eyebrow,
+  .startpage-content[data-today=true]:has(.task-back) .startpage-heading p,
+  .home-heading-actions .task-back span {display:none;}
+  .startpage-content[data-today=true]:has(.task-back) .startpage-heading {
+    margin-bottom:10px;padding-bottom:9px;
+  }
+  .startpage-content .home-heading-actions .task-back {width:36px;height:36px;justify-content:center;}
+}

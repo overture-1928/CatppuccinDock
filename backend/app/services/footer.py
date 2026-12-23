@@ -24,18 +24,38 @@ def allowed_items(db, user):
     return BASE_ITEMS + ['metric:' + row.id for row in metrics if row.config['enabled'] and (user.role == 'admin' or row.config['audience'] == 'all')]
 
 
-def layout(db, user):
+# Personal tools never change the administrator's default layout.
+TODAY_ITEMS = ('tasks', 'later', 'issues')
+OPTIONAL_ITEMS = ('timer', *TODAY_ITEMS, 'recent', 'rewind', 'indicators', 'tray', 'responses')
+FIXED_CONTROLS = REQUIRED_ITEMS | {'edit'}
+
+
+def layout(db, user, disabled=()):
     allowed = allowed_items(db, user)
     common = db.get(Setting, 'footer')
     saved = common.value if common else {}
     order = [key for key in saved.get('order', []) if key in allowed]
     order += [key for key in allowed if key not in order]
-    hidden = [key for key in saved.get('hidden', []) if key in allowed and key not in REQUIRED_ITEMS]
+    restricted = set(saved.get('hidden', [])) - REQUIRED_ITEMS
+    if 'weather' in disabled:
+        restricted.add('weather')
+    if 'monitoring' in disabled:
+        restricted.update(key for key in order if key.startswith('metric:'))
+        restricted.add('issues')
+    if 'personal' in disabled:
+        restricted.update(TODAY_ITEMS)
+
     own = db.get(Setting, f'footer:{user.id}')
-    if own:
-        personal = [key for key in own.value.get('order', []) if key in order]
-        order = personal + [key for key in order if key not in personal]
-    return {'order': order, 'hidden': hidden}
+    preferences = own.value if own else {}
+    personal = [key for key in preferences.get('order', []) if key in allowed or key in OPTIONAL_ITEMS]
+    order = personal + [key for key in order if key not in personal]
+    removed = [key for key in preferences.get('hidden', []) if key in order and key not in FIXED_CONTROLS]
+    return {
+        'order': order,
+        'hidden': [key for key in order if key in restricted or key in removed],
+        'personal_hidden': removed,
+        'customizable': [key for key in [*allowed, *OPTIONAL_ITEMS] if key not in restricted | FIXED_CONTROLS],
+    }
 
 
 def public_metric(row):

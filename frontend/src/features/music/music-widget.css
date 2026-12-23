@@ -1,0 +1,383 @@
+/* The grid sets the outside dimensions. Only the media inside the tile changes on play. */
+.home-layout .home-tile[data-tile="music"]:has(.music-slot[data-widget="true"]) {
+  container: music-card / size;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 340px 260px at 10% 100%, color-mix(in srgb, var(--mauve) 11%, transparent), transparent),
+    color-mix(in srgb, var(--surface-raised) 45%, var(--surface));
+}
+
+/* Align the title bar with the transport, leaving the entire video unobstructed. */
+@container music-card (width >= 430px) and (height >= 230px) {
+  .home-layout[data-editing="false"] .home-tile > header {
+    z-index: 1;
+    margin: 6px 10px 0 calc(215px + clamp(10px, 3cqw, 24px));
+    padding-inline: 0;
+    gap: 5px;
+    color: var(--mauve);
+    border: none;
+  }
+  .home-layout[data-editing="false"] .home-tile > .tile-content {
+    --bar: 36px;
+    --gutter: 15px;
+    margin-top: calc(-1 * var(--bar));
+  }
+}
+
+.music[data-tile-player="true"],
+.music[data-tile-player="true"] .music-body,
+.music-widget {
+  height: 100%;
+}
+.music-widget {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  padding-left: var(--gutter, 0px);
+  align-items: center;
+  outline-offset: -2px;
+}
+.music-widget .yt-frame,
+.music-sleeve {
+  width: 200px;
+  height: 200px;
+  justify-self: center;
+  border-radius: 0;
+}
+@container music-tile (height >= 230px) and (width >= 430px) {
+  .music-widget .yt-frame {
+    border-radius: 7px;
+  }
+}
+
+/* A sleeve with a grooved record, also used for files without a cover. */
+.music-sleeve {
+  display: grid;
+  align-items: center;
+  isolation: isolate;
+  position: relative;
+  filter: drop-shadow(0 8px 10px #090a172b);
+}
+.music-sleeve::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 77%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--base) 0 3%, var(--mauve) 4% 26%, transparent 27%),
+    repeating-radial-gradient(circle, #fff1 0 1px, transparent 1px 3px),
+    conic-gradient(from 12deg, #161624, #414055, #151620 23% 34%, #353546, #14141f 60%, #393948, #151623);
+  box-shadow: inset 0 0 0 3px #151521, 0 0 0 1px #ffffff24;
+}
+.music .music-sleeve .music-cover {
+  display: grid;
+  width: 80%;
+  border-radius: 8px;
+  box-shadow: 0 3px 16px #09091566, inset 0 0 0 1px #ffffff20;
+}
+.music-sleeve .music-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 34% 34%, #ffdbb9 0 10%, transparent 10.8%),
+    radial-gradient(ellipse 100% 80% at 80% 118%, #242439 0 54%, transparent 55%),
+    radial-gradient(ellipse 108% 83% at 5% 115%, #393959 0 69%, transparent 70%),
+    radial-gradient(ellipse 120% 80% at 90% 105%, #ffffff30 0 72%, transparent 73%);
+}
+.music-sleeve .music-cover svg {
+  display: none;
+}
+
+.music-widget .music-deck {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--bar, 0px);
+  padding: 6px clamp(10px, 3cqw, 24px) 12px;
+  height: min(245px, calc(100% - var(--bar, 0px)));
+  min-width: 0;
+  gap: 4px;
+  justify-content: space-evenly;
+}
+.music-widget .music-deck > * {
+  flex: none;
+  min-width: 0;
+}
+.music[data-compact="true"] .music-widget .track-title {
+  gap: 1px;
+}
+.music-widget .track-title :is(a, button) {
+  padding: 6px;
+}
+.music[data-compact="true"] .music-widget .track-title strong {
+  font-size: clamp(14px, 2.8cqw, 19px);
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+}
+.music-widget .track-copy small {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.music-widget .track-title button[aria-pressed="true"] svg {
+  color: var(--pink, var(--mauve));
+  fill: currentColor;
+}
+.music-source {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--subtext);
+}
+.music-source svg {
+  color: var(--song);
+}
+.music-source span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-source,
+.music-widget .song-time {
+  order: 1;
+  height: 20px;
+  font-size: 11px;
+}
+.music[data-compact="true"] .music-widget .music-controls {
+  order: 2;
+  flex-wrap: nowrap;
+  gap: clamp(1px, 1.4cqw, 10px);
+}
+.music[data-compact="true"] .music-widget .music-play {
+  width: 38px;
+  height: 38px;
+  box-shadow: 0 3px 12px var(--song-fill);
+}
+.music-widget .music-lineup,
+.music-widget .music-deck p {
+  order: 3;
+  margin: 0;
+  padding: 8px 2px 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  gap: 8px;
+  font-size: 11px;
+}
+.music-widget .music-deck p {
+  line-height: 1.35;
+  max-height: 40px;
+  overflow: auto;
+}
+.music-lineup {
+  display: flex;
+  align-items: center;
+  color: var(--subtext);
+}
+.lineup-heading {
+  display: contents;
+  white-space: nowrap;
+}
+.lineup-heading svg,
+.music-lineup button:hover strong {
+  color: var(--song);
+}
+.lineup-heading small {
+  margin-left: auto;
+  order: 1;
+  font-size: inherit;
+}
+.music .music-lineup button {
+  flex: 1;
+  justify-content: start;
+  text-align: left;
+  padding: 2px 4px;
+  font-size: inherit;
+  color: var(--text);
+}
+.music .music-lineup :where(button) + button,
+.music .music-lineup .music-cover,
+.music-lineup .track-copy small {
+  display: none;
+}
+
+/* Larger tiles get a browsable queue instead of stretching the controls. */
+@container music-tile (width >= 830px) or ((width >= 375px) and (height >= 320px)) {
+  .music-widget .music-deck {
+    height: min(360px, calc(100% - var(--bar, 0px)));
+  }
+  .music-lineup[data-list="true"] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+  .music-lineup[data-list="true"] .lineup-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+  .music .music-lineup[data-list="true"] button {
+    display: flex;
+    gap: 9px;
+  }
+  .music .music-lineup[data-list="true"] .music-cover {
+    display: grid;
+    width: 30px;
+  }
+  .music-lineup .music-cover svg {
+    width: 16px;
+  }
+  .music-lineup[data-list="true"] .track-copy small {
+    display: block;
+    margin: 0;
+    font-size: 10px;
+  }
+}
+@container music-tile (width >= 830px) and (height < 320px) {
+  .music-widget .music-deck:has(.music-lineup[data-list="true"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36%;
+    grid-template-rows: auto auto auto;
+    align-content: space-evenly;
+    column-gap: 20px;
+  }
+  .music-widget .song-time {
+    grid-column: 1;
+  }
+  .music-widget .music-lineup[data-list="true"] {
+    grid-area: 1 / 2 / 4 / 3;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+    padding: 0 0 0 16px;
+    gap: 5px;
+  }
+}
+.music .music-empty {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  color: var(--text);
+}
+.music-empty svg {
+  color: var(--song);
+}
+.music-empty small {
+  color: var(--subtext);
+}
+@container music-tile (375px <= width < 548px) {
+  .music-widget .track-title {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .music-widget .track-title .track-copy {
+    display: contents;
+  }
+  .music-widget .track-title strong {
+    grid-column: 1 / -1;
+  }
+  .music-widget .track-title :is(a, button) {
+    padding: 3px 5px;
+  }
+}
+@container music-tile (width < 548px) {
+  .music-widget .track-title a {
+    display: none;
+  }
+}
+@container music-tile (width < 475px) {
+  .music-widget .lineup-heading small {
+    display: none;
+  }
+  .music-widget .music-deck {
+    padding-inline: 8px;
+  }
+  .music[data-compact="true"] .music-widget .music-controls {
+    gap: 0;
+  }
+}
+@container music-tile (375px <= width < 487px) or (width < 322px) {
+  .music-widget .nx-music-side {
+    display: none;
+  }
+}
+@container music-tile (width < 375px) {
+  .music-widget {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .music-sleeve {
+    width: min(60cqw, 118px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .music-widget .music-deck {
+    height: auto;
+    padding: 3px 8px 9px;
+    gap: 6px;
+  }
+  .music-widget .track-title {
+    padding-inline: 2px;
+  }
+  .music-widget .music-lineup,
+  .music-widget .music-source {
+    display: none;
+  }
+}
+@container music-tile (width < 375px) and (height < 350px) {
+  .music-widget:has(.yt-frame) .music-deck {
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 6px;
+  }
+  .music-widget:has(.yt-frame) .song-time {
+    flex: 1;
+    order: 3;
+  }
+  .music-widget:has(.yt-frame) :is(.song-time span, .track-title, p) {
+    display: none;
+  }
+}
+@container music-tile (width < 375px) and (height < 244px) {
+  .music-widget:has(.yt-frame) .music-deck {
+    display: none;
+  }
+}
+
+/* Some saved widgets have enough height for artwork but less than 200px of width. */
+@container music-tile (width < 200px) and (height >= 200px) {
+  .music-slot .music[data-compact="true"] .music-now {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .music-slot .music[data-compact="true"] .track-title {
+    flex-direction: column;
+    width: 100%;
+    text-align: center;
+  }
+  .music-slot .music[data-compact="true"] .music-cover {
+    display: grid;
+    width: min(96px, 60cqw);
+  }
+  .music-slot .music-now .track-copy {
+    width: 100%;
+  }
+  .music-slot .music-now .song-time {
+    width: 100%;
+  }
+}
+
+/* A short audio widget still has room for a song title above its controls. */
+@container music-tile (width < 200px) and (height < 200px) {
+  .music-slot .music[data-compact=true] .music-now:not(:has(.yt-frame)) {
+    grid-template-columns:minmax(0,1fr);
+    justify-items:center; row-gap:3px; padding-inline:6px;
+  }
+  .music-slot .music-now .track-title { width:100%; text-align:center; }
+  .music-slot .music-now .track-copy { width:100%; }
+  .music-slot .music-now .song-time { width:100%; gap:4px; }
+}
+@container music-tile (width < 200px) and (height < 92px) {
+  .music-slot .music-now .track-copy small { display:none; }
+}

@@ -1,0 +1,76 @@
+.ws .edit-review {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 14px;
+  font-size: 13px;
+}
+.ws .edit-review h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--tint);
+  outline: 0;
+}
+.edit-review .edit-adopted {
+  background: var(--wash);
+  padding: 10px 12px;
+  border-radius: 9px;
+}
+.edit-adopted div {
+  margin-top: 6px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  color: var(--subtext0);
+}
+.edit-review .edit-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 6px;
+}
+.edit-choice strong,
+.edit-choice details {
+  grid-column: 1/-1;
+}
+.edit-choice summary {
+  color: var(--subtext0);
+  font-size: 12px;
+  cursor: pointer;
+}
+.ws .edit-review .edit-choice button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 9px;
+  text-align: left;
+  min-width: 0;
+  white-space: normal;
+}
+.edit-choice b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.edit-review span {
+  min-width: 0;
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 9em;
+  overflow: auto;
+  color: var(--text);
+}
+.ws .edit-review .primary {
+  justify-self: end;
+}
+.ws-modal .edit-merged {
+  padding: 8px 12px;
+  background: var(--wash);
+  font-size: 13px;
+  border-radius: 8px;
+}

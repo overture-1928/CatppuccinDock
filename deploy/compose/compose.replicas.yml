@@ -1,0 +1,9 @@
+# Optional single-host API redundancy. See docs/operations/enterprise.md before enabling.
+services:
+  backend:
+    deploy:
+      replicas: 2
+    environment:
+      # Avoid concurrent RotatingFileHandlers on a shared file. Collect stderr.
+      AUTH_LOG_PATH: ""
+    stop_grace_period: 30s

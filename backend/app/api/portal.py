@@ -1,15 +1,18 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
+from pydantic import BaseModel, Field
 
 from app.api.dependencies import require_mutation_header, require_user
-from app.db.models import BackgroundImage, Bookmark, BookmarkVisit, Category, Setting, Tab, User
+from app.db.models import DockHub, new_id, BackgroundImage, Bookmark, BookmarkVisit, Category, Setting, Tab, User
+from app.services.bookmark_annotations import update_annotation
+from app.services.aliases import alias_rows, synchronize, individual
 from app.services.preferences import apply_preferences
 from app.db.session import SessionLocal
 from app.schemas.portal import BookmarkData, CategoryData, ReorderData, TabData
 from app.services.icons import validate_icon
 from app.services.library import allowed_link_ids, resolve_shared, shared_links_for_bookmarks
 from app.services.proxy import url_key
-from app.services.trash import erase, remember, snapshot
+from app.services.trash import columns, erase, remember, snapshot
 
 
 router = APIRouter(prefix='/api')
@@ -148,6 +151,36 @@ def delete_category(object_id: str, user: User = Depends(require_user)):
     return {'ok': True, 'trash_id': trash_id}
 
 
+class AliasTarget(BaseModel):
+    category_id: str = Field(min_length=1, max_length=36)
+
+
+@router.post('/bookmarks/{object_id}/aliases', dependencies=[Depends(require_mutation_header)])
+def add_alias(object_id: str, payload: AliasTarget, user: User = Depends(require_user)):
+    with SessionLocal.begin() as db:
+        db.scalar(select(User.id).where(User.id == user.id).with_for_update())
+        source = owned(db, Bookmark, object_id, user.id)
+        if resolve_shared(db, source, user):
+            raise HTTPException(409, '공개 링크는 별칭으로 복제할 수 없습니다.')
+        owned(db, Category, payload.category_id, user.id)
+        if any(r.category_id == payload.category_id for r in [source, *alias_rows(db, user.id, [source.id])]):
+            raise HTTPException(409, '이 카테고리에 이미 같은 북마크가 있습니다.')
+        hub = db.get(DockHub, user.id) or DockHub(user_id=user.id, settings={})
+        aliases = dict(hub.settings.get('aliases', {}))
+        if len(aliases) > 3998:
+            raise HTTPException(409, '별칭 한도에 도달했습니다.')
+        last = db.scalar(select(func.max(Bookmark.position)).where(Bookmark.category_id == payload.category_id))
+        row = Bookmark(user_id=user.id, name=source.name, icon=source.icon, icon_color=source.icon_color,
+                       url=source.url, category_id=payload.category_id, position=min(10000, (last or 0)+1))
+        db.add(row)
+        db.flush()
+        aliases[row.id] = aliases.setdefault(source.id, new_id())
+        hub.settings = dict(hub.settings, aliases=aliases)
+        hub.revision = new_id()
+        db.add(hub)
+        return bookmark_dict(row)
+
+
 @router.get('/bookmarks/{object_id}')
 def get_bookmark(object_id: str, user: User = Depends(require_user)):
     with SessionLocal() as db:
@@ -155,17 +188,25 @@ def get_bookmark(object_id: str, user: User = Depends(require_user)):
         return bookmark_dict(bookmark, resolve_shared(db, bookmark, user))
 
 
+class NewBookmark(BookmarkData):
+    input_url: str | None = Field(None, max_length=2048)
+
+
 @router.post('/bookmarks', dependencies=[Depends(require_mutation_header)])
-def create_bookmark(payload: BookmarkData, user: User = Depends(require_user)):
+def create_bookmark(payload: NewBookmark, user: User = Depends(require_user)):
     with SessionLocal.begin() as db:
         db.scalar(select(User).where(User.id==user.id).with_for_update())
         validate_icon(payload.icon, db=db, user=user)
         owned(db, Category, payload.category_id, user.id)
-        data = payload.model_dump()
+        data = payload.model_dump(exclude={'annotation', 'input_url'})
         data['url'] = str(payload.url)
         row = Bookmark(user_id=user.id, **data)
         db.add(row)
         db.flush()
+        update_annotation(db, user.id, row.id, payload.annotation)
+        if payload.input_url is not None:
+            from app.modules.hub.workspace.horizon import attach_template
+            attach_template(db, row, payload.input_url)
         return bookmark_dict(row)
 
 
@@ -179,9 +220,19 @@ def update_bookmark(object_id: str, payload: BookmarkData, user: User = Depends(
         if shared and url_key(str(payload.url)) != url_key(shared.url):
             raise HTTPException(409, '공개 링크의 주소는 관리자가 관리합니다. 이름·아이콘·카테고리는 변경할 수 있습니다.')
         owned(db, Category, payload.category_id, user.id)
-        for key, value in payload.model_dump().items():
+        related = [] if shared else [r for r in alias_rows(db, user.id, [row.id]) if r.id != row.id]
+        rows = [row, *related]
+        before = [columns(r) for r in rows]
+        change = update_annotation(db, user.id, row.id, payload.annotation)
+        for key, value in payload.model_dump(exclude={'annotation'}).items():
             setattr(row, key, str(value) if key == 'url' else value)
-    return {'ok': True}
+        synchronize(row, related, individual(db,user.id) if related else ())
+        db.flush()
+        snapshot_data = {'before': before, 'after': [columns(r) for r in rows]}
+        if change:
+            snapshot_data['annotation'] = change
+        undo_id = remember(db, user.id, 'bookmark-edit', row.name, snapshot_data)
+    return {'ok': True, 'undo_id': undo_id, 'aliases': [bookmark_dict(r) for r in related]}
 
 
 @router.delete('/bookmarks/{object_id}', dependencies=[Depends(require_mutation_header)])
