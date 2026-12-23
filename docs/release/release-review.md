@@ -27,7 +27,7 @@ Pillow 13.0.0의 [보안 공지](https://github.com/advisories/GHSA-rr9w-vmjp-9c
 
 ```sh
 docker run --rm --network none --entrypoint sh "$BACKEND_IMAGE" -c \
-  'cd /venv/lib/python3.12/site-packages && sha256sum -c /venv/imagemath.sha256'
+  'cd /venv/lib/python*/site-packages && sha256sum -c /venv/imagemath.sha256'
 ```
 
 Docker와 [로컬 개발 환경](../development/setup.md)은 [공통 설치 스크립트](../../backend/install-dependencies.sh)로 같은 패치를 적용한다. 설치한 모듈의 해시를 가상 환경 안의 `imagemath.sha256`에 저장한다. 잠금 파일과 휠의 버전은 그대로이므로 버전 기반 감사에서 해당 공지가 계속 보고될 수 있다. 일반적인 `pip install -r backend/requirements.txt`에는 이 수정이 적용되지 않는다. 감사 결과를 숨기거나 수정 버전으로 표시하지 않는다. 공식 수정판이 나오면 두 의존성 파일을 갱신하고 임시 패치, 빌드 단계, 관련 검사와 배포 파일 목록을 함께 갱신한다. 이미지와 소스 감사를 다시 통과한 후보를 검토한다.

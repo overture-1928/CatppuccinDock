@@ -50,6 +50,6 @@ jobs:
           gh release create "$RELEASE_TAG" \
             "$RUNNER_TEMP/release/CatppuccinDock-${RELEASE_TAG}-deploy.tar.gz" \
             "$RUNNER_TEMP/release/docker-compose.yml" \
-            "$RUNNER_TEMP/release/.env.example" \
+            "$RUNNER_TEMP/release/default.env.example" \
             "$RUNNER_TEMP/release/SHA256SUMS" \
             "${options[@]}"
