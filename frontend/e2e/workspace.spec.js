@@ -1005,7 +1005,7 @@ test.describe("bookmark grid", () => {
     expect(calls).toEqual([]);
     await input.press("Enter");
     await button(page, "한글 테스트 좋아요").click();
-    await page.getByRole("button", { name: /^재생 · 한글 테스트(?: · |$)/ }).click();
+    await button(page, "재생 · 한글 테스트 YouTube · Artist").click();
     const frame = page.locator(".yt-frame iframe");
     await expect(frame).toHaveAttribute("src", /embed\/abc123_-456\?/);
     await frame.evaluate((el) => (el.dataset.mounted = "yes"));
@@ -1055,7 +1055,7 @@ test.describe("bookmark grid", () => {
     await expect(frame).toHaveCount(0);
     await button(page, "음악 플레이어 확대").click();
     await button(page, "좋아요한 곡").click();
-    await expect(page.getByRole("button", { name: /^재생 · 한글 테스트(?: · |$)/ })).toBeVisible();
+    await expect(button(page, "재생 · 한글 테스트 Artist")).toBeVisible();
   });
 
   test("an open app places its compact controls directly into bookmarks only once", async ({ page }) => {
