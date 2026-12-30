@@ -1,9 +1,9 @@
 # Direct runtime dependencies; regenerate requirements.txt on Python 3.15 Linux.
-fastapi==0.168.3
+fastapi==0.168.5
 uvicorn[standard]==0.58.0
 sqlalchemy==2.1.10
-psycopg[binary]==3.3.10
-Authlib==1.9.12
+psycopg[binary]==3.3.11
+Authlib==1.10.0
 pyotp==2.12.5
 cryptography==50.0.2
 fido2==2.3.0
@@ -12,5 +12,5 @@ itsdangerous==2.2.0
 qrcode==8.3.1
 Pillow==13.0.0
 pypdf==7.4.2
-boto3==1.45.5
+boto3==1.45.8
 CairoSVG==2.9.1
