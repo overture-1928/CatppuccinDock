@@ -5,7 +5,7 @@ sqlalchemy==2.1.10
 psycopg[binary]==3.3.10
 Authlib==1.9.12
 pyotp==2.12.5
-cryptography==50.0.2
+cryptography==51.0.1
 fido2==2.3.0
 httpx==0.29.0
 itsdangerous==2.2.0
